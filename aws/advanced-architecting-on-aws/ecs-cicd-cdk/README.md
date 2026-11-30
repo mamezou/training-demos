@@ -158,6 +158,25 @@ aws s3 rb "s3://$BUCKET" --force
 aws logs delete-log-group --log-group-name "$LOG_GROUP"
 ```
 
+CodeBuildのビルドログと、CDKがデプロイの途中で動かしたLambdaのログも、ロググループとして残る。2つを削除する。
+
+```bash
+aws logs delete-log-group --log-group-name /aws/codebuild/EcsCicdCdkStack
+for g in $(aws logs describe-log-groups --log-group-name-prefix /aws/lambda/EcsCicdCdkStack- \
+  --query "logGroups[].logGroupName" --output text); do
+  aws logs delete-log-group --log-group-name "$g"
+done
+```
+
+パイプラインがデプロイのたびに登録したECSのタスク定義も残る。登録を解除する。
+
+```bash
+for td in $(aws ecs list-task-definitions --family-prefix EcsCicdCdkStackecstaskdef \
+  --status ACTIVE --query "taskDefinitionArns[]" --output text); do
+  aws ecs deregister-task-definition --task-definition "$td" > /dev/null
+done
+```
+
 手順4で保存したシークレットを削除する。
 
 ```bash
