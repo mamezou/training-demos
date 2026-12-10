@@ -1,0 +1,6 @@
+repo_name                       = "lab-gh500-dependency-review"
+required_approving_review_count = 0
+
+# production 環境の必須レビュアーにする場合は、レビュアーのユーザーID(数値)を入れる。
+# 自分のIDは `gh api user --jq .id` で調べられる。
+# environment_reviewer_ids = [12345678]

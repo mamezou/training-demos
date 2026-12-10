@@ -1,0 +1,5 @@
+prefix             = "lab-sc300"
+github_org         = "your-github-username-or-org"
+github_repo        = "your-test-repo"
+github_branch      = "main"
+github_environment = "production"

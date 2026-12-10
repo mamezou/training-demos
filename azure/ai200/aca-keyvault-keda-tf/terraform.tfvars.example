@@ -1,0 +1,3 @@
+prefix              = "lab-ai200"
+location            = "japaneast"
+concurrent_requests = 10

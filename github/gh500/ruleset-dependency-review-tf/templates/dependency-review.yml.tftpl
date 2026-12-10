@@ -1,0 +1,29 @@
+# PR で追加・更新される依存関係を検査し、既知の脆弱性や禁止ライセンスの
+# パッケージをブロックするワークフロー。
+# ジョブ名(dependency-review)が Ruleset の必須ステータスチェックの context 名になる。
+name: dependency-review
+
+on:
+  pull_request:
+
+# 最小特権: 差分の読み取り用に contents:read、
+# 結果サマリーのPRコメント投稿用に pull-requests:write のみ許可する
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ${job_name}:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dependency Review
+        # タグ(v5.0.1)ではなくフル長40文字のコミットSHAで固定する。
+        # タグは移動・差し替えが可能だが、コミットSHAは改ざんできない。
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # high 以上の深刻度の脆弱性を含む依存追加でジョブを失敗させる
+          fail-on-severity: high
+          # コピーレフト系ライセンスを禁止(カンマ区切りのSPDXライセンス識別子)
+          deny-licenses: "GPL-3.0, AGPL-3.0"
+          # 失敗時に検出結果をPRコメントとして投稿する
+          comment-summary-in-pr: on-failure

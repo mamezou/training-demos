@@ -17,10 +17,13 @@
 - [AZ-104のデモの構成図](azure/az104/)
 - [AZ-900 Azure Fundamentalsの配布資料](azure/az900/)
 - [MS-4018の配布資料](azure/ms4018/)
+- [SC-300のデモの構成図とハンズオン](azure/sc300/)
+- [AI-200のデモの構成図とハンズオン](azure/ai200/)
 
 ### GitHub
 
 - [GH-900 GitHub Foundationsの配布資料](github/gh900/)
+- [GH-500・GH-200のデモの構成とハンズオン](github/gh500/)
 
 ### セキュリティ
 

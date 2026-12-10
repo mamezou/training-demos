@@ -36,8 +36,9 @@ Converseの呼び出しごとに、リクエストID、トークン数、レイ�
 
 ## 自分のアカウントで試せるハンズオン
 
-自分のAWSアカウントで試せるリポジトリです。作ったリソースには料金がかかります。使い終わったら削除してください。
+自分のAWSアカウントで試せるハンズオンとリポジトリです。作ったリソースには料金がかかります。使い終わったら削除してください。
 
-| モジュール | リポジトリ | 内容 |
+| モジュール | ハンズオン / リポジトリ | 内容 |
 |---|---|---|
 | 5 | [agentcore-cdk-steps](https://github.com/mamezou/agentcore-cdk-steps) | AgentCore RuntimeとReactのフロントエンドを、CDKで段階的にデプロイします。ブランチごとに、基本構成からTool Use、Code Interpreter、Memory、Browserへ進みます。 |
+| 6 | [bedrock-guardrails-cdk](bedrock-guardrails-cdk/) | CDK(TypeScript)でBedrock Guardrailsと版(Guardrail Version)を作り、拒否トピック、機密情報フィルター、プロンプト攻撃、コンテキストグラウンディングチェックの介入をConverse APIのトレースで確かめます。 |

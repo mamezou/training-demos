@@ -1,0 +1,5 @@
+prefix                        = "lab-sc300"
+policy_state                  = "enabledForReportingButNotEnforced"
+trusted_public_cidrs          = ["203.0.113.0/24"]
+exclude_trusted_location      = false
+admin_sign_in_frequency_hours = 4

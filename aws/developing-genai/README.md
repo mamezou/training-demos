@@ -32,8 +32,9 @@ Developing Generative AI Applications on AWSのデモの構成図と、自分の
 
 ## 自分のアカウントで試せるハンズオン
 
-自分のAWSアカウントで試せるリポジトリです。作ったリソースには料金がかかります。使い終わったら削除してください。
+自分のAWSアカウントで試せるハンズオンとリポジトリです。作ったリソースには料金がかかります。使い終わったら削除してください。
 
-| モジュール | リポジトリ | 内容 |
+| モジュール | ハンズオン / リポジトリ | 内容 |
 |---|---|---|
+| 5 | [bedrock-kb-rag-cdk](bedrock-kb-rag-cdk/) | CDK(TypeScript)でAmazon S3 VectorsをベクトルストアにしたBedrock Knowledge Basesを作り、`.metadata.json`による検索フィルタと`Retrieve`・`RetrieveAndGenerate`の引用(citations)を確かめます。 |
 | 9・10 | [agentcore-cdk-steps](https://github.com/mamezou/agentcore-cdk-steps) | AgentCore RuntimeとReactのフロントエンドを、CDKで段階的にデプロイします。ブランチごとに、基本構成からTool Use、Code Interpreter、Memory、Browserへ進みます。 |
