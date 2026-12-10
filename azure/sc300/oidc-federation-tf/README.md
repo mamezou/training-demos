@@ -4,6 +4,10 @@
 
 ## 構成
 
+![oidc-federation-tf の構成図](architecture.png)
+
+図の元データは[architecture.drawio](architecture.drawio)。
+
 | 要素 | 内容 |
 |---|---|
 | アプリの登録(`azuread_application`) | テナント内のアプリケーション定義。クライアントシークレット(`passwordCredentials`)は空のままにする |

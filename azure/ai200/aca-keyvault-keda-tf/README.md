@@ -4,6 +4,10 @@ Azure Container Apps上で動くAIアプリケーションが、APIキーをコ�
 
 ## 構成
 
+![aca-keyvault-keda-tf の構成図](architecture.png)
+
+図の元データは[architecture.drawio](architecture.drawio)。
+
 | 要素 | 内容 |
 |---|---|
 | リソースグループ(`azurerm_resource_group`) | すべてのリソースの入れ物。`rg-<prefix>-aca-kv-keda` |

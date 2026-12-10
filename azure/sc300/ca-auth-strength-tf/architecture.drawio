@@ -1,0 +1,170 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="ca-auth-strength" name="Azure">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="fontFamily=IPAPGothic;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="898" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="条件付きアクセス CA01・CA02(レポート専用)がサインインに適用されるか除外されるかの判定" vertex="1">
+          <mxGeometry height="34" width="1320" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="src-admin" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="118" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="src-admin-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="特権ロールのユーザー&#xa;(ブラウザー・先進認証クライアント)" vertex="1">
+          <mxGeometry height="40" width="270" x="15" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="src-trusted" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="118" y="313" as="geometry" />
+        </mxCell>
+        <mxCell id="src-trusted-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="特権ロールのユーザー&#xa;(信頼済み IP 203.0.113.0/24 から)" vertex="1">
+          <mxGeometry height="40" width="270" x="15" y="381" as="geometry" />
+        </mxCell>
+        <mxCell id="src-legacy" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="118" y="568" as="geometry" />
+        </mxCell>
+        <mxCell id="src-legacy-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="レガシ認証クライアント&#xa;(Exchange ActiveSync・その他)" vertex="1">
+          <mxGeometry height="40" width="270" x="15" y="636" as="geometry" />
+        </mxCell>
+        <mxCell id="src-breakglass" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="118" y="713" as="geometry" />
+        </mxCell>
+        <mxCell id="src-breakglass-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="緊急アクセス アカウント&#xa;(除外グループのメンバー)" vertex="1">
+          <mxGeometry height="40" width="270" x="15" y="781" as="geometry" />
+        </mxCell>
+        <mxCell id="tenant" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0078D4;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=46;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#0078D4;" value="Microsoft Entra テナント" vertex="1">
+          <mxGeometry height="716" width="1030" x="330" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="tenant-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Azure_Active_Directory.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="342" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="named-location" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/general/Location.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="553" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="named-location-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="信頼済みの名前付き場所" vertex="1">
+          <mxGeometry height="20" width="170" x="500" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="named-location-detail" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=12;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="203.0.113.0/24" vertex="1">
+          <mxGeometry height="18" width="170" x="500" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-strength" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Multi_Factor_Authentication.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="763" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-strength-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="カスタム認証強度" vertex="1">
+          <mxGeometry height="20" width="250" x="670" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-strength-detail" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=12;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="FIDO2・Windows Hello for Business・&#xa;証明書ベース認証(多要素)" vertex="1">
+          <mxGeometry height="36" width="250" x="670" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="ca01" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=6;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="CA01 特権ロールにフィッシング耐性 MFA" vertex="1">
+          <mxGeometry height="130" width="420" x="480" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="ca01-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/security/Conditional_Access.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="490" y="286" as="geometry" />
+        </mxCell>
+        <mxCell id="ca01-conditions" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=12;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="対象: グローバル管理者・セキュリティ管理者・ヘルプデスク管理者&#xa;除外: 緊急アクセス除外グループ・Terraform 実行ユーザー&#xa;クライアント アプリ: すべて / 場所: すべて&#xa;許可: カスタム認証強度 / サインインの頻度: 4 時間" vertex="1">
+          <mxGeometry height="80" width="400" x="492" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="group" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Groups.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="658" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="group-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="緊急アクセス除外グループ" vertex="1">
+          <mxGeometry height="20" width="200" x="590" y="508" as="geometry" />
+        </mxCell>
+        <mxCell id="ca02" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=6;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="CA02 レガシ認証のブロック" vertex="1">
+          <mxGeometry height="120" width="420" x="480" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="ca02-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/security/Conditional_Access.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="490" y="566" as="geometry" />
+        </mxCell>
+        <mxCell id="ca02-conditions" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=12;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="対象: すべてのユーザー&#xa;除外: 緊急アクセス除外グループ・Terraform 実行ユーザー&#xa;クライアント アプリ: Exchange ActiveSync・その他のクライアント&#xa;許可: ブロック" vertex="1">
+          <mxGeometry height="80" width="400" x="492" y="596" as="geometry" />
+        </mxCell>
+        <mxCell id="apps" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Enterprise_Applications.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="1208" y="313" as="geometry" />
+        </mxCell>
+        <mxCell id="apps-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="すべてのリソース" vertex="1">
+          <mxGeometry height="20" width="220" x="1130" y="381" as="geometry" />
+        </mxCell>
+        <mxCell id="apps-detail" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=12;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="(旧称: すべてのクラウド アプリ)" vertex="1">
+          <mxGeometry height="18" width="220" x="1130" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-admin-to-ca01" edge="1" parent="1" source="src-admin" target="ca01" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#404040;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=11;fontColor=#404040;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.192;entryDx=0;entryDy=0;" value="対象ロールに一致">
+          <mxGeometry x="-0.65" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="180" />
+              <mxPoint x="430" y="305" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-trusted-to-ca01" edge="1" parent="1" source="src-trusted" target="ca01" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#404040;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=11;fontColor=#404040;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="既定は対象&#xa;(場所の除外なし)">
+          <mxGeometry x="-0.5" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-legacy-to-ca02" edge="1" parent="1" source="src-legacy" target="ca02" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#404040;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=11;fontColor=#404040;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.333;entryDx=0;entryDy=0;" value="レガシ認証に一致">
+          <mxGeometry x="-0.5" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-breakglass-to-apps" edge="1" parent="1" source="src-breakglass" target="apps" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#404040;strokeWidth=1.5;endArrow=block;endFill=1;fontSize=11;fontColor=#404040;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=44;entryPerimeter=0;" value="除外: CA01・CA02 とも適用されない">
+          <mxGeometry x="-0.26" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1256" y="745" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-ca01-to-apps" edge="1" parent="1" source="ca01" target="apps" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0078D4;strokeWidth=2.5;endArrow=block;endFill=1;fontSize=12;fontStyle=1;fontColor=#0078D4;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="認証強度を満たしたアクセス&#xa;(4 時間ごとに再認証)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-ca02-to-apps" edge="1" parent="1" source="ca02" target="apps" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#CC0000;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=cross;endFill=0;fontSize=12;fontStyle=1;fontColor=#CC0000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=44;entryPerimeter=0;" value="ブロック">
+          <mxGeometry x="-0.4" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1224" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-location-to-ca01" edge="1" parent="1" source="named-location" target="ca01" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;fontSize=11;fontColor=#666666;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=44;exitPerimeter=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" value="除外の場所(既定は未設定)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-auth-to-ca01" edge="1" parent="1" source="auth-strength" target="ca01" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;fontSize=11;fontColor=#666666;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=62;exitPerimeter=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" value="許可の条件に指定">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-group-to-ca01" edge="1" parent="1" source="group" target="ca01" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;fontSize=11;fontColor=#666666;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="除外に指定">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-group-to-ca02" edge="1" parent="1" source="group" target="ca02" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=7 5;endArrow=block;endFill=1;fontSize=11;fontColor=#666666;labelBackgroundColor=#FFFFFF;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=26;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="除外に指定">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="fontFamily=IPAPGothic;text;html=1;whiteSpace=wrap;fontSize=12;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="注記: ① 信頼済みの名前付き場所が CA01 の除外になるのは exclude_trusted_location = true のときだけ(既定は false)。&#xa;② 特権ロールのユーザーがレガシ認証を使うと CA01 と CA02 の両方に一致し、ブロックが優先される。" vertex="1">
+          <mxGeometry height="50" width="650" x="330" y="806" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#AAAAAA;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;fontStyle=1;fontColor=#1F1F1F;" value="凡例" vertex="1">
+          <mxGeometry height="86" width="370" x="990" y="804" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-signin" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=1.5;strokeColor=#404040;" value="" vertex="1">
+          <mxGeometry height="8" width="40" x="1005" y="836" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-signin" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="サインイン要求" vertex="1">
+          <mxGeometry height="20" width="125" x="1052" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-allow" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=2.5;strokeColor=#0078D4;" value="" vertex="1">
+          <mxGeometry height="8" width="40" x="1180" y="836" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-allow" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="要求を満たしたアクセス" vertex="1">
+          <mxGeometry height="20" width="135" x="1225" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-block" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=2;strokeColor=#CC0000;dashed=1;dashPattern=8 4;" value="" vertex="1">
+          <mxGeometry height="8" width="40" x="1005" y="862" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-block" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="ブロック(終端 ×)" vertex="1">
+          <mxGeometry height="20" width="125" x="1052" y="856" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-ref" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=1.5;strokeColor=#666666;dashed=1;dashPattern=7 5;" value="" vertex="1">
+          <mxGeometry height="8" width="40" x="1180" y="862" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-ref" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="ポリシーの設定" vertex="1">
+          <mxGeometry height="20" width="135" x="1225" y="856" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

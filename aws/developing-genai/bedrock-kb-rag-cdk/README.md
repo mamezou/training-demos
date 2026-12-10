@@ -4,6 +4,10 @@ Amazon Bedrock Knowledge BasesのRAGを、ベクトルストアにAmazon S3 Vect
 
 ## 構成
 
+![bedrock-kb-rag-cdk の構成図](architecture.png)
+
+図の元データは[architecture.drawio](architecture.drawio)。
+
 | 要素 | 内容 |
 |---|---|
 | データソースのS3バケット | `sample-docs/`の文書と`.metadata.json`を置く。公開アクセスはすべて止める。スタックを削除すると、中のファイルごと消える |

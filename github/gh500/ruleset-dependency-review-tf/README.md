@@ -4,6 +4,10 @@
 
 ## 構成
 
+![ruleset-dependency-review-tf の構成図](architecture.png)
+
+図の元データは[architecture.drawio](architecture.drawio)。
+
 | 要素 | 内容 |
 |---|---|
 | 検証用リポジトリ(`github_repository`) | `visibility = "public"`で新規作成するサンドボックス。`auto_init`で`main`ブランチを作る。Dependabot alertsは`github_repository_vulnerability_alerts`リソースで有効化する。`security_and_analysis`でシークレットスキャンとプッシュプロテクションを有効化(パブリックリポジトリではAdvanced Securityは常に有効なので`advanced_security`は指定しない) |

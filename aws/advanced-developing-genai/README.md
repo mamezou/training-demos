@@ -22,6 +22,12 @@ AgentCore Memoryに、メモリを作り、会話のイベントを記録し、�
 
 ![AgentCore Memoryの構成図](diagrams/d05-agentcore-memory.png)
 
+### Bedrock Guardrailsの多層防御とConverseトレース(モジュール6・bedrock-guardrails-cdk)
+
+Converse APIの入力評価と応答評価のそれぞれで、拒否トピック、機密情報フィルター、プロンプト攻撃、コンテキストグラウンディングチェックのどのポリシーが判定・介入するかと、Standard tierのクロスリージョン推論の振り分け先を確かめます。
+
+![bedrock-guardrails-cdkの構成図](bedrock-guardrails-cdk/architecture.png)
+
 ### デモ07・コスト最適化(モジュール7)
 
 同じプロンプトを4つのモデルに送り、応答のトークン数から費用を計算して比べます。費用は、コードに書いた概算の単価で計算します。

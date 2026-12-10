@@ -4,6 +4,10 @@
 
 ## 構成
 
+![ca-auth-strength-tf の構成図](architecture.png)
+
+図の元データは[architecture.drawio](architecture.drawio)。
+
 | 要素 | 内容 |
 |---|---|
 | 緊急アクセス除外グループ(`azuread_group`) | 条件付きアクセスの除外対象にするBreak-glassアカウント用グループ |

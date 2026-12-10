@@ -18,17 +18,23 @@ SC-300(Microsoft Identity and Access Administrator)の授業で見せるデモ�
 
 管理単位(Administrative Unit)を作成し、ヘルプデスク管理者ロールをテナント全体ではなく特定の管理単位だけにスコープして割り当てます。管理単位の中のユーザーはパスワードをリセットでき、外のユーザーは操作できないことを比べます。あわせて、部署属性(`department -eq "Security-SOC"`)による動的メンバーシップルールの「ルールの検証」画面を確認します。
 
+![管理単位とアクセスパッケージの構成図](au-access-package-tf/architecture.png)
+
 参考: [Microsoft Entra ID の管理単位](https://learn.microsoft.com/entra/identity/role-based-access-control/administrative-units)、[グループの動的メンバーシップのルール](https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership)
 
 ### モジュール2・条件付きアクセスとカスタム認証強度のWhat If評価(Day 2)
 
 FIDO2セキュリティキー(パスキー)、Windows Hello for Business、証明書ベースMFAだけを許可するカスタム認証強度を作り、特権ロール向けの条件付きアクセスに設定します。レガシ認証ブロックのポリシーと並べてWhat Ifツールを実行し、複数ポリシーが同時に一致したときはすべての許可制御のANDになり、ブロックが常に最優先されることを確かめます。
 
+![条件付きアクセスとカスタム認証強度の構成図](ca-auth-strength-tf/architecture.png)
+
 参考: [Microsoft Entra の認証強度](https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strengths)、[条件付きアクセスの What If ツール](https://learn.microsoft.com/entra/identity/conditional-access/troubleshoot-conditional-access-what-if)
 
 ### モジュール3・アプリ登録とエンタープライズアプリの分離・OIDCフェデレーション(Day 3)
 
 同じクライアントIDを持つ「アプリの登録(Application Object)」と「エンタープライズアプリケーション(Service Principal)」の2つの画面を見比べます。フェデレーション資格情報はアプリの登録側に置き、ユーザー割り当て必須設定や条件付きアクセスはエンタープライズアプリ側に付くことを確かめます。
+
+![OIDCフェデレーションの構成図](oidc-federation-tf/architecture.png)
 
 参考: [Microsoft Entra ID のアプリケーション オブジェクトとサービス プリンシパル オブジェクト](https://learn.microsoft.com/entra/identity-platform/app-objects-and-service-principals)、[外部 ID プロバイダーを信頼するようにアプリを構成する](https://learn.microsoft.com/entra/workload-id/workload-identity-federation-create-trust)
 

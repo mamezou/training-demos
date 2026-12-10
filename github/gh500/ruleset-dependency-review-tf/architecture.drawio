@@ -1,0 +1,124 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="ruleset-dependency-review-tf" name="Page-1">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="fontFamily=IPAPGothic;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="898" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="検証用リポジトリの保護設定と、開発者の操作①〜③をブロックする仕組み" vertex="1">
+          <mxGeometry height="34" width="1300" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-dev" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#404040;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=16;fontStyle=1;fontColor=#1F1F1F;" value="開発者端末" vertex="1">
+          <mxGeometry height="690" width="170" x="40" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-github" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#404040;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=16;fontStyle=1;fontColor=#1F1F1F;" value="GitHub" vertex="1">
+          <mxGeometry height="690" width="990" x="370" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-repo" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#404040;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=14;fontStyle=1;fontColor=#1F1F1F;" value="検証用パブリックリポジトリ lab-gh500-dependency-review" vertex="1">
+          <mxGeometry height="630" width="950" x="390" y="122" as="geometry" />
+        </mxCell>
+        <mxCell id="box-git" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="Git&#xa;GitHub CLI（gh）" vertex="1">
+          <mxGeometry height="90" width="140" x="55" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="box-terraform" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="Terraform&#xa;GITHUB_TOKEN&#xa;（Fine-grained PAT）" vertex="1">
+          <mxGeometry height="90" width="140" x="55" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="box-feature" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="フィーチャーブランチ&#xa;（PR の作成元）" vertex="1">
+          <mxGeometry height="70" width="160" x="410" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="box-workflow" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="GitHub Actions ワークフロー&#xa;ジョブ dependency-review&#xa;high 以上の脆弱性で失敗&#xa;GPL-3.0・AGPL-3.0 を拒否&#xa;アクションはコミット SHA で固定" vertex="1">
+          <mxGeometry height="110" width="210" x="670" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="box-ruleset" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="Ruleset&#xa;default-branch-protection&#xa;対象: ~DEFAULT_BRANCH&#xa;PR 必須（直接 push の禁止）&#xa;削除・force push の禁止&#xa;必須チェック: dependency-review" vertex="1">
+          <mxGeometry height="140" width="210" x="670" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="box-main" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="main&#xa;デフォルトブランチ" vertex="1">
+          <mxGeometry height="70" width="130" x="960" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="box-production" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="production 環境&#xa;保護ブランチからのみ&#xa;デプロイ可&#xa;必須レビュアー&#xa;（変数で追加時）" vertex="1">
+          <mxGeometry height="110" width="155" x="1170" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="box-push-protection" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="シークレットスキャン&#xa;Push Protection&#xa;全ブランチの push を検査" vertex="1">
+          <mxGeometry height="80" width="160" x="410" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="box-security-md" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="SECURITY.md&#xa;脆弱性の報告ポリシー" vertex="1">
+          <mxGeometry height="60" width="210" x="670" y="655" as="geometry" />
+        </mxCell>
+        <mxCell id="box-dependabot" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="Dependabot&#xa;alerts: 既存依存の脆弱性&#xa;dependabot.yml&#xa;npm・github-actions を週次&#xa;更新 PR をグループ化（上限 5）" vertex="1">
+          <mxGeometry height="110" width="210" x="920" y="625" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-op3-push-pr" edge="1" parent="1" source="box-git" target="box-feature" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;fontStyle=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="② 依存を変更したブランチの&#xa;push と PR 作成">
+          <mxGeometry x="0.5" y="20" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="125" y="215" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-op1-direct-push" edge="1" parent="1" source="box-git" target="box-ruleset" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#CC0000;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=cross;endFill=0;endSize=10;fontColor=#CC0000;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8214;entryDx=0;entryDy=0;" value="① main への直接 push・&#xa;削除・force push">
+          <mxGeometry x="-0.6" y="20" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-op2-secret-push" edge="1" parent="1" source="box-git" target="box-push-protection" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#CC0000;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=cross;endFill=0;endSize=10;fontColor=#CC0000;fontStyle=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="③ シークレットを含む push">
+          <mxGeometry x="0.32" y="12" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="125" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-terraform-apply" edge="1" parent="1" source="box-terraform" target="frame-repo" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=2;dashed=1;dashPattern=12 4 2 4;endArrow=block;endFill=1;fontColor=#404040;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.9095;entryDx=0;entryDy=0;" value="リポジトリの作成と設定&#xa;（terraform apply）">
+          <mxGeometry y="20" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-feature-to-workflow" edge="1" parent="1" source="box-feature" target="box-workflow" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="PR で起動">
+          <mxGeometry y="12" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-workflow-to-ruleset" edge="1" parent="1" source="box-workflow" target="box-ruleset" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=open;endFill=0;fontColor=#666666;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="チェック結果の報告">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-op3-merge-blocked" edge="1" parent="1" source="box-feature" target="box-ruleset" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#CC0000;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=cross;endFill=0;endSize=10;fontColor=#CC0000;fontStyle=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" value="② チェック失敗時の&#xa;マージ">
+          <mxGeometry x="0.475" y="20" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="375" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-ruleset-to-main" edge="1" parent="1" source="box-ruleset" target="box-main" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="マージ">
+          <mxGeometry y="12" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-main-to-production" edge="1" parent="1" source="box-main" target="box-production" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=open;endFill=0;fontColor=#666666;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="デプロイ元&#xa;の許可">
+          <mxGeometry y="-22" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-dependabot-to-main" edge="1" parent="1" source="box-dependabot" target="box-main" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=open;endFill=0;fontColor=#666666;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="既存依存の監視">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#AAAAAA;strokeWidth=1;verticalAlign=middle;align=left;spacingLeft=10;fontSize=12;fontStyle=1;fontColor=#1F1F1F;" value="凡例" vertex="1">
+          <mxGeometry height="90" width="1320" x="40" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-flow" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=2;strokeColor=#1565C0;" value="" vertex="1">
+          <mxGeometry height="10" width="60" x="100" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-flow" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="開発者の操作と通常の経路（矢印は処理の向き）" vertex="1">
+          <mxGeometry height="20" width="520" x="170" y="805" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-block" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=2;strokeColor=#CC0000;dashed=1;dashPattern=8 4;" value="" vertex="1">
+          <mxGeometry height="10" width="60" x="720" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-block" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="ブロックされる操作（終端の × の仕組みが拒否）" vertex="1">
+          <mxGeometry height="20" width="560" x="790" y="805" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-aux" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=1.5;strokeColor=#666666;dashed=1;dashPattern=4 3;" value="" vertex="1">
+          <mxGeometry height="10" width="60" x="100" y="845" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-aux" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="チェック結果の報告・監視・デプロイ元の制限" vertex="1">
+          <mxGeometry height="20" width="520" x="170" y="840" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-apply" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=2;strokeColor=#404040;dashed=1;dashPattern=12 4 2 4;" value="" vertex="1">
+          <mxGeometry height="10" width="60" x="720" y="845" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-apply" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="Terraform による設定の適用（構築時。Fine-grained PAT で認証）" vertex="1">
+          <mxGeometry height="20" width="560" x="790" y="840" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

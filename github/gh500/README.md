@@ -1,4 +1,4 @@
-# GH-500・GH-200のデモの構成とハンズオン
+# GH-500・GH-200のデモの構成図とハンズオン
 
 GH-500(GitHub Advanced Security)とGH-200(GitHub Actions)の授業で見せるデモと、自分のGitHubアカウントで試せるハンズオンをまとめました。授業の後の見返しや試験前の動作確認に使ってください。
 
@@ -9,6 +9,8 @@ GH-500(GitHub Advanced Security)とGH-200(GitHub Actions)の授業で見せる�
 | 対象コース | ハンズオン | 内容 | 所要時間の目安 |
 |---|---|---|---|
 | GH-500・GH-200 | [ruleset-dependency-review-tf](ruleset-dependency-review-tf/) | 検証用のパブリックリポジトリを作り、Dependabot alerts、シークレットスキャンとプッシュプロテクション、Dependency Reviewワークフロー、必須ステータスチェック付きRuleset、`production`環境のデプロイ保護をTerraformで一括設定します。脆弱な依存やダミーシークレットをPR・pushしてブロックされる挙動を確かめます。 | 15〜20分 |
+
+![Ruleset・Dependency Review・Push Protection・Environment保護の構成図](ruleset-dependency-review-tf/architecture.png)
 
 ## 授業で見せるデモのポイント
 

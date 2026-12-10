@@ -10,6 +10,12 @@ Developing Generative AI Applications on AWSのデモの構成図と、自分の
 
 ![モデル比較の構成図](diagrams/d01-model-comparison.png)
 
+### Knowledge BasesとS3 Vectorsによるメタデータ絞り込みRAG(モジュール5・bedrock-kb-rag-cdk)
+
+データソース用のS3バケットから文書と`.metadata.json`を取り込んでS3 Vectorsのインデックスへ格納する同期経路と、`Retrieve`・`RetrieveAndGenerate`で部門や公開区分のフィルタをかけて回答と引用(citations)を返す検索・生成経路を比べます。
+
+![bedrock-kb-rag-cdkの構成図](bedrock-kb-rag-cdk/architecture.png)
+
 ### デモ05・Tool Use(モジュール9)
 
 モデルがツールを選び、アプリがそのツールを実行して結果をモデルへ返すループです。応答のstopReasonが`tool_use`の間はツールの実行を繰り返し、`end_turn`になると最終回答が返ります。

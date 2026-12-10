@@ -23,7 +23,7 @@
 ### GitHub
 
 - [GH-900 GitHub Foundationsの配布資料](github/gh900/)
-- [GH-500・GH-200のデモの構成とハンズオン](github/gh500/)
+- [GH-500・GH-200のデモの構成図とハンズオン](github/gh500/)
 
 ### セキュリティ
 

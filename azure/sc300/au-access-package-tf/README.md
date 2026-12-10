@@ -4,6 +4,10 @@
 
 ## 構成
 
+![au-access-package-tf の構成図](architecture.png)
+
+図の元データは[architecture.drawio](architecture.drawio)。
+
 | 要素 | 内容 |
 |---|---|
 | 検証ユーザー3名(`azuread_user`) | 東京AUに入れる`soc-analyst`(`department = "Security-SOC"`)、東京AU限定のヘルプデスク担当者`tokyo-helpdesk`、AUの外に置く比較用ユーザー`osaka-user`(`department = "Sales-Osaka"`) |

@@ -22,6 +22,8 @@ Azure AI Foundryポータルでモデルカタログを開き、GPT系モデル�
 
 AIサービスのエンドポイントキーをアプリの設定値として直書きするのではなく、Key Vaultに格納してマネージドIDで取り出す構成を比べます。Container Appsでは`secret`ブロックがKey Vaultを直接参照でき、`az containerapp show`にも値が出ないことを上のハンズオンで確かめます。
 
+![Container Apps・Key Vault・KEDAの構成図](aca-keyvault-keda-tf/architecture.png)
+
 参考: [Azure Container Apps でシークレットを管理する](https://learn.microsoft.com/azure/container-apps/manage-secrets)、[Azure RBAC を使用して Key Vault のキー、証明書、シークレットへのアクセスを提供する](https://learn.microsoft.com/azure/key-vault/general/rbac-guide)
 
 ### Container AppsのKEDAスケーリング

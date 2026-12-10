@@ -4,6 +4,10 @@ Amazon Bedrock Guardrailsのガードレールと、その版(Guardrail Version)
 
 ## 構成
 
+![bedrock-guardrails-cdk の構成図](architecture.png)
+
+図の元データは[architecture.drawio](architecture.drawio)。
+
 | 要素 | 内容 |
 |---|---|
 | 拒否トピック | `Investment advice`。個別の銘柄や売買の時期を勧める助言を、入力と応答の両方でブロックする。Standard tierで判定するため、定義と例文を日本語で書いている |
