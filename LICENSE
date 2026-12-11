@@ -1,0 +1,21 @@
+Copyright 2021-2026 Yuki Tanaka
+
+This repository is dual-licensed by content type.
+このリポジトリは、内容の種類ごとに 2 つのライセンスで提供します。
+
+| Content / 対象 | License / ライセンス | File / ファイル |
+| --- | --- | --- |
+| Code: IaC templates (CloudFormation, Terraform, Bicep, etc.), CDK, scripts, application code / コード類: IaC テンプレート、CDK、スクリプト、アプリケーションコード | Apache License 2.0 | LICENSE-APACHE |
+| Documentation and materials: Markdown, .drawio, PNG and other images, text teaching materials / ドキュメント・資料・構成図: Markdown、.drawio、PNG などの画像、テキスト教材 | CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike 4.0 International) | LICENSE-CC-BY-NC-SA |
+
+Precedence / 優先順位:
+
+- If a subdirectory contains its own LICENSE file (for example azure/ms4018/handout/LICENSE and github/gh900/handout/LICENSE), or its own attribution or license notice, that file or notice takes precedence for the material it covers.
+  サブディレクトリに個別の LICENSE ファイル(例: azure/ms4018/handout/LICENSE、github/gh900/handout/LICENSE)や出典・ライセンス表記がある場合は、その対象についてはそちらを優先します。
+- Third-party material (for example translations or adaptations of Microsoft Learn or GitHub Skills content) remains under its original license and attribution.
+  第三者の資料(Microsoft Learn や GitHub Skills の演習の翻訳・改変など)は、元のライセンスと出典表記に従います。
+
+Disclaimer / 免責事項:
+
+This repository is training, learning and verification material. It is not intended for production use. Everything is provided "AS IS", without warranty of any kind. See the Disclaimer sections of LICENSE-APACHE and the legal code of CC BY-NC-SA 4.0.
+このリポジトリは研修・学習・検証用の教材です。本番環境での利用は想定していません。無保証(AS IS)で提供します。

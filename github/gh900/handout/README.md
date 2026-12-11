@@ -17,6 +17,8 @@
 
 この資料の演習手順（M01・M02・M04・M05・M06・M08・M11・M14・M15）は、[GitHub Skills](https://github.com/skills) の各演習（GitHub, Inc. ほか、MIT ライセンス）にもとづく日本語訳と補足です。元のライセンス文は [LICENSE](LICENSE) に置いています。
 
+M16（[m16-exercise.md](m16-exercise.md)）は、Microsoft Learn の [Python Web API を更新する演習（introduction-copilot-python / 5-exercise-python-web-api）](https://learn.microsoft.com/en-us/training/modules/introduction-copilot-python/5-exercise-python-web-api)（Microsoft Corporation）を日本語に訳し、補足を加えたものです。Microsoft Learn の本文は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)、コード部分は [MIT ライセンス](https://github.com/MicrosoftDocs/learn/blob/main/LICENSE-CODE)（著作権表示と許諾文は [LICENSE](LICENSE) を参照）で公開されています。
+
 ## はじめに
 
 | 資料 | 用途 |

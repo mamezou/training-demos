@@ -38,7 +38,7 @@
 
 **考えてみる**: 認証情報がコードにないのに、なぜAWSのAPIを呼べるのか(課題3-4で確かめる)。画像を表示するときに`getSignedUrl`を使っている理由も考える(課題3-1の答えとつながる)。
 
-**ヒント**: ソースコードは、ラボ2のユーザーデータに書いてあるURL(`https://aws-tc-largeobjects.s3-us-west-2.amazonaws.com/ILT-TF-100-TECESS-5/app/app.zip`)からダウンロードできる。読むファイルは`helpers/aws.js`、`api/controllers/employees.js`、`api/controllers/settings.js`、`api/common/constants.js`。SDKの呼び出しは`s3.`、`S3.`、`dynamodb.`で検索すると見つかる。
+**ヒント**: ソースコードは、ラボ2のユーザーデータに書いてあるURL(`<ラボ手順書に記載のアプリ配布用S3 URL>`)からダウンロードできる。ユーザーデータのURLをブラウザやコマンドで開くと、`app.zip`を取得できる。読むファイルは`helpers/aws.js`、`api/controllers/employees.js`、`api/controllers/settings.js`、`api/common/constants.js`。SDKの呼び出しは`s3.`、`S3.`、`dynamodb.`で検索すると見つかる。
 
 ## 課題3-4: DynamoDBはテーブルを作っただけで、なぜ読み書きできるのか
 

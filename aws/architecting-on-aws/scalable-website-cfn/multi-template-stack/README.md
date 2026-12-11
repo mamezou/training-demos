@@ -130,6 +130,17 @@ aws cloudformation delete-stack --stack-name setup-parameters-stack --region ap-
 
 ---
 
+## **教材・検証用途の注意**
+
+このテンプレートはハンズオンでの検証用です。簡単に試せるよう、次のような簡易設定にしています。
+
+- テンプレート内の既定のデータベースパスワード
+- Parameter Storeへの`String`型での登録(パスワードを含む)
+
+本番環境ではそのまま使わず、強固なパスワード、`SecureString`などに変更してください。
+
+---
+
 ## **ディレクトリ構造**
 
 ```

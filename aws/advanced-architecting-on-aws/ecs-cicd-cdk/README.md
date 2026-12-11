@@ -203,6 +203,10 @@ aws secretsmanager delete-secret \
 - フォークしたtraining-demosのmainへのpushは、ほかのフォルダの変更でもパイプラインを動かす。
 - pushしてもパイプラインが動かないときは、フォークしたリポジトリの[Settings] → [Webhooks]を開き、URLが`https://ap-northeast-1.webhooks.aws/`で始まるWebhookがあるかを見る。このWebhookがCodePipelineを動かす。なければ、手順4のトークンのスコープに`admin:repo_hook`があるかを確かめる。
 
+## 出典
+
+このハンズオンは、[aws-samples/amazon-ecs-fargate-cdk-v2-cicd](https://github.com/aws-samples/amazon-ecs-fargate-cdk-v2-cicd)(MIT-0ライセンス)をもとに、研修向けに手順やアプリを改変したものです。
+
 ## 詳しい資料
 
 | 資料 | 内容 |
