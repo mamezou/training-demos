@@ -112,8 +112,18 @@ aws ssm delete-parameter --name /fargate-wordpress-cdk/db-password
 ```bash
 aws logs describe-log-groups --log-group-name-prefix containerStack- --query 'logGroups[].logGroupName' --output text
 aws logs describe-log-groups --log-group-name-prefix /aws/lambda/containerStack- --query 'logGroups[].logGroupName' --output text
+aws logs describe-log-groups --log-group-name-prefix /aws/lambda/networkStack- --query 'logGroups[].logGroupName' --output text
 aws logs delete-log-group --log-group-name <表示された名前>
 ```
+
+WordPressのイメージは、CDKが最初にpushした先(CDK bootstrapのECRリポジトリ)にも残り、保存料金がかかる。次のコマンドでタグとpushした日時を表示し、このハンズオンでpushしたイメージを削除する。
+
+```bash
+aws ecr describe-images --repository-name cdk-hnb659fds-container-assets-<アカウントID>-ap-northeast-1 --query 'imageDetails[].[imageTags[0],imagePushedAt]' --output text
+aws ecr batch-delete-image --repository-name cdk-hnb659fds-container-assets-<アカウントID>-ap-northeast-1 --image-ids imageTag=<表示されたタグ>
+```
+
+`npx cdk bootstrap`が作る`CDKToolkit`スタック(S3バケットとECRリポジトリを含む)は、`npx cdk destroy --all`では消えない。ほかのCDKのハンズオンでも使うので、残してよい。
 
 ## スタック構成
 

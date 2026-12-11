@@ -22,8 +22,8 @@
 
 | ファイル | 形式 | 説明 |
 |---------|------|------|
-| `templates/storage-account.json` | ARM テンプレート（JSON） | ストレージアカウントをデプロイ |
-| `templates/storage-account.bicep` | Bicep テンプレート | ストレージアカウントをデプロイ |
+| `storage-account.json` | ARM テンプレート（JSON） | ストレージアカウントをデプロイ |
+| `storage-account.bicep` | Bicep テンプレート | ストレージアカウントをデプロイ |
 
 > 両テンプレートとも Standard_LRS のストレージアカウントを作成します（推定コスト $1 未満）。
 

@@ -149,6 +149,8 @@ aws logs describe-log-groups --log-group-name-prefix /aws/lambda/BedrockKbRagSta
 aws logs delete-log-group --log-group-name <表示された名前>
 ```
 
+`npx cdk bootstrap`が作る`CDKToolkit`スタック(S3バケットとECRリポジトリを含む)は、`npx cdk destroy`では消えない。ほかのCDKのハンズオンでも使うので、残してよい。
+
 ## 改善の候補
 
 | 候補 | 理由 |

@@ -62,6 +62,17 @@ ECRのイメージを、ECSのFargateのサービスで動かしました。必�
 
 ![ECSのFargateの構成図](diagrams/dc-5-ecs-fargate.png)
 
+## デモの片付け
+
+デモで作ったものは、削除するまで残ります。ECSのタスクとEC2インスタンスは、動いている間ずっと料金がかかります。同じ操作を自分のアカウントで試したときは、次の順に削除してください。
+
+1. ECSのサービス`web`を削除し、タスクが止まってからクラスター`demo-cluster`を削除します。タスク定義`demo-web`は登録を解除します。
+2. ECRのリポジトリ`demo-web`を、イメージごと削除します。
+3. EC2インスタンス`demo-container`と、セキュリティグループのデモで使ったインスタンスを終了します。終了した後に、セキュリティグループ`demo-container-sg`を削除します。
+4. S3バケット`demo-<日付>`を[空にする]で空にしてから削除します。バージョニングを有効にしたバケットは、古いバージョンも消さないと削除できません。
+5. Lambda関数`demo-hello`を削除します。ロググループ`/aws/lambda/demo-hello`と、関数の作成時に自動で作られた実行ロールは残るので、別に削除します。
+6. IAMユーザー`demo-user`、グループ`demo-readonly`、ロール`demo-ec2-ecr-role`を削除します。
+
 ## AWS Technical Essentials の配布資料
 
 ラボを早く終えた人向けの追加課題は [technical-essentials-handout](technical-essentials-handout/) にあります。

@@ -107,5 +107,9 @@ resource "github_repository_ruleset" "default_branch" {
     }
   }
 
-  depends_on = [github_repository_file.dependency_review_workflow]
+  depends_on = [
+    github_repository_file.security_policy,
+    github_repository_file.dependabot,
+    github_repository_file.dependency_review_workflow,
+  ]
 }

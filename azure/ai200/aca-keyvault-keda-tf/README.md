@@ -124,6 +124,8 @@ az keyvault list-deleted --query "[?contains(name, 'kv-lab-ai200')].name" -o tsv
 az keyvault purge -n <表示された名前>
 ```
 
+Log Analyticsワークスペースは、削除後も14日間は論理削除の状態で残る。
+
 ## 改善の候補
 
 | 候補 | 理由 |

@@ -100,8 +100,8 @@ Dependabot alerts は、コードが安全でないパッケージに依存し�
 2. **Advanced Security**（アカウントによっては **Code security**）の設定を表示します。
 3. Dependabot alerts を **Enable** にします。
 4. **Dependabot がアラートを確認するまで 60 秒ほど待ちます。**
-5. **Security** タブを開きます。
-6. サイドバーの「Vulnerability alerts」の下で **Dependabot** を選び、既定ブランチの Dependabot alerts の一覧を表示します。
+5. **Security and quality** タブを開きます。
+6. サイドバーの「Findings」の下で **Dependabot** を選び、既定ブランチの Dependabot alerts の一覧を表示します。
 
 Dependabot が、使っている依存関係の脆弱性を知らせてくれました。さらに Dependabot には、依存関係を安全なバージョンに更新する pull request を作らせて、脆弱性への対処を助けてもらうこともできます。
 

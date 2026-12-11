@@ -21,7 +21,8 @@ AWS CloudFormationを使用してスケーラブルなWordPress環境をデプ�
 aws cloudformation deploy \
   --template-file setup-parameters.yml \
   --stack-name setup-parameters-stack \
-  --capabilities CAPABILITY_NAMED_IAM
+  --capabilities CAPABILITY_NAMED_IAM \
+  --region ap-northeast-1
 ```
 
 ---
@@ -75,7 +76,8 @@ All templates have been uploaded and registered in Parameter Store.
 aws cloudformation deploy \
   --template-file main.yml \
   --stack-name wordpress-main-stack \
-  --capabilities CAPABILITY_NAMED_IAM
+  --capabilities CAPABILITY_NAMED_IAM \
+  --region ap-northeast-1
 ```
 
 ---
@@ -89,11 +91,26 @@ aws cloudformation deploy \
 ```bash
 aws elbv2 describe-load-balancers \
   --names <Your-ALB-Name> \
-  --query "LoadBalancers[0].DNSName"
+  --query "LoadBalancers[0].DNSName" \
+  --region ap-northeast-1
 ```
 
 期待される結果：
 - WordPressのセットアップ画面が表示されます。
+
+---
+
+## **削除手順**
+
+使い終わったら、作成と逆の順に削除します。NATゲートウェイ（2つ）、ALB、EC2、RDS、EFSは、削除するまで料金がかかります。
+
+```bash
+aws cloudformation delete-stack --stack-name wordpress-main-stack --region ap-northeast-1
+aws cloudformation wait stack-delete-complete --stack-name wordpress-main-stack --region ap-northeast-1
+aws s3 rb s3://<your-bucket-name> --force
+aws ssm delete-parameters --names computing-url database-url filesystem-url firewall-url loadbalancer-url network-url --region ap-northeast-1
+aws cloudformation delete-stack --stack-name setup-parameters-stack --region ap-northeast-1
+```
 
 ---
 
@@ -102,7 +119,7 @@ aws elbv2 describe-load-balancers \
 1. **S3バケット名**
    - `upload_and_register.sh`スクリプト内で指定するS3バケット名は事前に作成し、適切な名前に書き換えてください。
    ```bash
-   aws s3 mb s3://<your-bucket-name> --region <your-region>
+   aws s3 mb s3://<your-bucket-name> --region ap-northeast-1
    ```
 
 2. **IAMポリシー**

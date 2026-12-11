@@ -4,7 +4,7 @@ GH-500(GitHub Advanced Security)とGH-200(GitHub Actions)の授業で見せる�
 
 ## 自分のアカウントで試せるハンズオン
 
-個人のGitHubアカウントの無料枠で試せるTerraformのハンズオンです。手順は各フォルダのREADMEにあります。GHASの機能(Dependabot・シークレットスキャン・プッシュプロテクション)やRulesets、Environment保護は、パブリックリポジトリならGitHub Freeプランでも追加料金なしで使えます。検証用のサンドボックスリポジトリをTerraformで新規作成して設定を流し込む構成なので、既存のリポジトリには触れません。使い終わったら`terraform destroy`でリポジトリごと削除してください。
+個人のGitHubアカウントの無料枠で試せるTerraformのハンズオンです。手順は各フォルダのREADMEにあります。GHASの機能(Dependabot・シークレットスキャン・プッシュプロテクション)やRulesets、Environment保護は、パブリックリポジトリならGitHub Freeプランでも追加料金なしで使えます。検証用のサンドボックスリポジトリをTerraformで新規作成して設定を流し込む構成なので、既存のリポジトリには触れません。使い終わったら`terraform destroy`でリポジトリごと削除し、発行したトークンも削除してください。
 
 | 対象コース | ハンズオン | 内容 | 所要時間の目安 |
 |---|---|---|---|
@@ -42,4 +42,4 @@ Dependency Review ActionはPRで追加・更新される依存関係の差分を
 
 `environment: production`を指定したジョブは、環境に設定した必須レビュアーの承認やデプロイブランチポリシー(保護ブランチからのみデプロイ許可)を通過しないと実行されず、環境シークレットにもアクセスできません。ジョブの環境指定とリポジトリシークレット・環境シークレットのスコープの違いを、[Settings] > [Environments]画面とワークフローの実行ログで確かめます。
 
-参考: [環境のデプロイと保護の管理](https://docs.github.com/ja/actions/deployment/targeting-different-environments/managing-environments)
+参考: [環境のデプロイと保護の管理](https://docs.github.com/ja/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)

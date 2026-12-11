@@ -11,7 +11,7 @@
 | 要素 | 内容 |
 |---|---|
 | 検証用リポジトリ(`github_repository`) | `visibility = "public"`で新規作成するサンドボックス。`auto_init`で`main`ブランチを作る。Dependabot alertsは`github_repository_vulnerability_alerts`リソースで有効化する。`security_and_analysis`でシークレットスキャンとプッシュプロテクションを有効化(パブリックリポジトリではAdvanced Securityは常に有効なので`advanced_security`は指定しない) |
-| `SECURITY.md`(`github_repository_file`) | 脆弱性報告ポリシー。リポジトリの[Security]タブに表示される |
+| `SECURITY.md`(`github_repository_file`) | 脆弱性報告ポリシー。リポジトリの[Security and quality]タブに表示される |
 | `.github/dependabot.yml` | `npm`と`github-actions`の2エコシステムを週次チェック。`groups`で更新を1つのPRにまとめ、`open-pull-requests-limit`で同時に開くPRを5件に制限 |
 | `.github/workflows/dependency-review.yml` | PRの依存関係の差分を検査するワークフロー。`high`以上の脆弱性または`GPL-3.0`・`AGPL-3.0`ライセンスのパッケージが追加されると失敗する。アクションはフル長40文字のコミットSHAで固定し、`permissions`は`contents: read`と`pull-requests: write`の最小限 |
 | `production`環境(`github_repository_environment`) | デプロイブランチポリシーを「保護ブランチのみ」に設定し、環境シークレットへのアクセスをブランチ経路で絞る。変数で必須レビュアーを追加できる(GH-200の承認ゲート検証用) |
@@ -67,9 +67,9 @@ terraform apply
 ブラウザで`<repository_urlの値>`を開き、以下を見る。
 
 - **[Settings] > [Advanced Security]**: Secret scanningとPush protectionがEnabledになっている
-- **[Settings] > [Rules] > [Rulesets]**: `default-branch-protection`がActiveで、Deletion・Non-fast-forward・Require a pull request・Require status checks(`dependency-review`)が入っている
+- **[Settings] > [Rules] > [Rulesets]**: `default-branch-protection`がActiveで、Restrict deletions・Block force pushes・Require a pull request before merging・Require status checks to pass before merging(`dependency-review`)が入っている
 - **[Settings] > [Environments]**: `production`環境があり、Deployment branchesが「Protected branches only」になっている
-- **[Security]タブ**: SECURITY.mdのポリシーとDependabot alertsが表示される
+- **[Security and quality]タブ**: [Security policy]にSECURITY.mdのポリシーが表示される(Dependabot alertsはデフォルトブランチの依存が対象のため、このハンズオンでは0件)
 
 ### 5. ブロックされる挙動を確かめる
 
@@ -142,6 +142,8 @@ terraform destroy
 ```bash
 gh api repos/$(gh api user --jq .login)/lab-gh500-dependency-review
 ```
+
+最後に、[Settings] > [Developer settings] > [Personal access tokens] > [Fine-grained tokens]で、発行したトークンを削除する。
 
 ## 改善の候補
 

@@ -20,12 +20,12 @@ Cookie とセッションの違いを、ブラウザの開発者ツールで確�
 git clone https://github.com/mamezou/training-demos.git
 cd training-demos/security/web-sec-demo
 docker build -t web-sec-demo .
-docker run --rm --name web-sec-demo -p 8080:80 web-sec-demo
+docker run --rm --name web-sec-demo -p 127.0.0.1:8080:80 web-sec-demo
 ```
 
 `docker run` を実行したターミナルは、デモが動いている間、使えなくなります。コマンドを実行したいときは、2 つ目のターミナルを開きます。
 
-ブラウザで http://localhost:8080/ を開きます。トップページから Cookie、Session の順に進みます。終了は、`docker run` を実行したターミナルで Ctrl+C を押します。
+ブラウザで http://localhost:8080/ を開きます。トップページから Cookie、Session の順に進みます。終了は、`docker run` を実行したターミナルで Ctrl+C を押します。片付けるときは `docker rmi web-sec-demo php:8.3-apache` でイメージを消します。
 
 ## 試してみる
 
@@ -51,7 +51,7 @@ docker run --rm --name web-sec-demo -p 8080:80 web-sec-demo
 
 1. `docker run` を実行したターミナルで Ctrl+C を押し、デモを止める
 2. 上のどちらかを修正する
-3. `docker build -t web-sec-demo .` と `docker run --rm --name web-sec-demo -p 8080:80 web-sec-demo` を実行する
+3. `docker build -t web-sec-demo .` と `docker run --rm --name web-sec-demo -p 127.0.0.1:8080:80 web-sec-demo` を実行する
 4. 手順 5 をもう一度行う。1 つ目の修正では `PHPSESSID` が画面に出なくなる (`HttpOnly` が付かない `visited_count` などは出る)。2 つ目の修正では、スクリプトが文字として表示される
 
 ## 実行例
@@ -65,4 +65,4 @@ $ curl -si http://localhost:8080/session.php | grep -i set-cookie
 Set-Cookie: PHPSESSID=53ae439afae7f2491f4e590f318d601e; path=/
 ```
 
-`setup.sh` は、講師が EC2 で見せるときの起動スクリプトです。
+`setup.sh` は、講師が EC2 で見せるときの起動スクリプトです。講師は、デモが終わったらインスタンスを終了 (terminate) します。停止だけでは EBS ボリュームの料金がかかります。

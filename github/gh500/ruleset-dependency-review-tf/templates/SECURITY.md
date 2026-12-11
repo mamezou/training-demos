@@ -10,7 +10,7 @@
 
 このリポジトリに脆弱性を見つけた場合は、公開のIssueではなく、
 GitHubの[Private vulnerability reporting](https://docs.github.com/ja/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)
-またはリポジトリの [Security] タブから報告してください。
+またはリポジトリの [Security and quality] タブから報告してください。
 
 - 初回の応答: 7日以内
 - 修正または回避策の提示までの目標: 90日以内

@@ -91,6 +91,8 @@ terraform destroy
 az ad app list --display-name "lab-sc300-github-oidc-app" --query "[].appId" -o tsv
 ```
 
+削除したアプリの登録とエンタープライズアプリケーションは、論理削除の状態で30日間残り、その後自動で完全に削除される。
+
 ## 改善の候補
 
 | 候補 | 理由 |

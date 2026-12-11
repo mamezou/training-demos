@@ -122,6 +122,8 @@ npx cdk destroy
 
 確認を求められたら`y`を入力する。
 
+`npx cdk bootstrap`が作る`CDKToolkit`スタック(S3バケットとECRリポジトリを含む)は、`npx cdk destroy`では消えない。ほかのCDKのハンズオンでも使うので、残してよい。
+
 ## スタック構成
 
 | スタック | 作るもの |

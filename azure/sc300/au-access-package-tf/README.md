@@ -57,7 +57,7 @@ terraform apply
 2. **管理単位(AU)のスコープ境界を見る**:
    **[ID] > [ロールと管理者] > [管理単位]** から`lab-sc300-AU-Tokyo-Branch`を開き、[ロールと管理者]の[ヘルプデスク管理者]に`tokyo-helpdesk`が「スコープ: この管理単位」として入っていることを確かめる。`tokyo-helpdesk`はAU内の`soc-analyst`のパスワードだけをリセットでき、AU外の`osaka-user`はリセットできない。
 3. **My Accessポータルから申請画面を見る**:
-   `https://myaccess.microsoft.com` を開くと、[アクセス パッケージ]の一覧に`lab-sc300-Project-Alpha-Workspace`が出る。[要求]を押すと業務上の理由の入力欄が出て、承認者(Terraformを実行したユーザー)への承認待ちになることを確かめられる。
+   Terraformを実行したユーザーのまま`https://myaccess.microsoft.com` を開くと、[アクセス パッケージ]の一覧に`lab-sc300-Project-Alpha-Workspace`が出る。[要求]を押すと業務上の理由の入力欄が出て、承認者(Terraformを実行したユーザー)への承認待ちになることを確かめられる。承認者は自分の要求を承認できないため、この要求は7日後に自動で却下される。
 
 ## うまくいかないとき
 
@@ -77,6 +77,8 @@ terraform destroy
 ```bash
 az ad user list --filter "startswith(displayName,'lab-sc300')" --query "[].userPrincipalName" -o tsv
 ```
+
+削除した検証ユーザー・グループ・管理単位は、論理削除の状態で30日間残り、その後自動で完全に削除される。
 
 ## 改善の候補
 

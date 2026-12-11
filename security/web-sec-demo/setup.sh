@@ -4,16 +4,17 @@
 # セッションファイルはホストの /var/lib/php/session に出る (SSH で sudo ls / sudo cat して見せる)。
 set -euo pipefail
 
-dir=/opt/web-sec-demo
+repo=/opt/training-demos
+dir=$repo/security/web-sec-demo
 sessions=/var/lib/php/session
 
 dnf install -y docker git
 systemctl enable --now docker
 
-if [ -d "$dir/.git" ]; then
-  git -C "$dir" pull --ff-only
+if [ -d "$repo/.git" ]; then
+  git -C "$repo" pull --ff-only
 else
-  git clone --depth 1 https://github.com/mamezou/web-sec-demo.git "$dir"
+  git clone --depth 1 https://github.com/mamezou/training-demos.git "$repo"
 fi
 
 # コンテナ内の www-data (uid 33) が書き込めるようにする

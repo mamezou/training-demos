@@ -96,10 +96,10 @@ npx cdk deploy
 ip addr show | grep "inet 10"
 
 # Prod VPCへの通信確認（成功するはず）
-ping -c 3 10.21.1.10  # Prod VPCインスタンスのIP
+ping -c 3 <ProdInstancePrivateIpの値>  # Prod VPCインスタンスのIP
 
 # Shared VPCへの通信確認（成功するはず）
-ping -c 3 10.22.1.10  # Shared VPCインスタンスのIP
+ping -c 3 <SharedInstancePrivateIpの値>  # Shared VPCインスタンスのIP
 ```
 
 同様にProd VPCとShared VPCのインスタンスからも相互通信を確認します。
@@ -147,34 +147,26 @@ ping -c 3 10.22.1.10  # Shared VPCインスタンスのIP
    - CIDR: `10.22.0.0/16`
    - Attachment: Shared VPCアタッチメントを選択
 
-3. **デフォルトルートテーブル** → 「Routes」タブ
-   - Prod VPC向けルート追加:
-     - CIDR: `10.21.0.0/16`
-     - Attachment: Prod VPCアタッチメント
-   - Dev VPC向けルート追加:
-     - CIDR: `10.20.0.0/16`
-     - Attachment: Dev VPCアタッチメント
-
 #### 2.4 分離効果の確認
 
 Dev VPCインスタンスに再度接続:
 
 ```bash
 # Dev → Prod（失敗するはず - タイムアウト）
-ping -c 3 10.21.1.10
+ping -c 3 <ProdInstancePrivateIpの値>
 
 # Dev → Shared（成功するはず）
-ping -c 3 10.22.1.10
+ping -c 3 <SharedInstancePrivateIpの値>
 ```
 
 Prod VPCインスタンスから確認:
 
 ```bash
 # Prod → Dev（失敗するはず - タイムアウト）
-ping -c 3 10.20.1.10
+ping -c 3 <DevInstancePrivateIpの値>
 
 # Prod → Shared（成功するはず）
-ping -c 3 10.22.1.10
+ping -c 3 <SharedInstancePrivateIpの値>
 ```
 
 ### 実習3: 構成の理解とトラブルシューティング
@@ -194,7 +186,9 @@ ping -c 3 10.22.1.10
 
 ## クリーンアップ
 
-実習終了後は必ずリソースを削除してください：
+実習終了後は必ずリソースを削除してください。
+
+実習2で作成したルートテーブル（TGW-RT-Prod、TGW-RT-Dev）はスタックに含まれないため、先に削除します。VPCコンソールの「Transit Gateway Route Tables」で各ルートテーブルを選択し、「Associations」タブで関連付けを削除してから、ルートテーブルを削除してください。
 
 ```bash
 # スタックの削除
@@ -204,6 +198,17 @@ npx cdk destroy
 ```
 
 削除には約5-10分かかります。
+
+CDKがデプロイの途中で動かしたLambda関数のログは、ロググループとして残ります。次のコマンドで削除してください。
+
+```bash
+for g in $(aws logs describe-log-groups --log-group-name-prefix /aws/lambda/TgwDemoShareStack- \
+  --query "logGroups[].logGroupName" --output text); do
+  aws logs delete-log-group --log-group-name "$g"
+done
+```
+
+`npx cdk bootstrap`が作る`CDKToolkit`スタック（S3バケットとECRリポジトリを含む）は、`npx cdk destroy`では消えません。ほかのCDKのハンズオンでも使うので、残してかまいません。
 
 ## トラブルシューティング
 

@@ -131,12 +131,6 @@ npx cdk deploy \
 ### Secrets Managerからトークンを削除
 
 ```bash
-# 削除をスケジュール（30日後に完全削除）
-aws secretsmanager delete-secret \
-  --secret-id /ecs-cicd-cdk/github/personal_access_token \
-  --recovery-window-in-days 30 \
-  --region $AWS_REGION
-
 # 即座に削除（復元不可）
 aws secretsmanager delete-secret \
   --secret-id /ecs-cicd-cdk/github/personal_access_token \

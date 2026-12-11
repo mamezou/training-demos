@@ -103,7 +103,7 @@ npx cdk deploy \
 
 ### 6. アプリを開いて承認する
 
-デプロイが終わると、次のような出力が出る。
+デプロイが終わると、`Outputs:`の下に4行が出る。使うのは次の行。
 
 ```
 Outputs:
@@ -186,6 +186,8 @@ aws secretsmanager delete-secret \
 ```
 
 最後に、GitHubの[Settings] → [Developer settings] → [Personal access tokens] → [Tokens (classic)]で、手順4で作ったトークンを削除する。
+
+`npx cdk bootstrap`が作る`CDKToolkit`スタック(S3バケットとECRリポジトリを含む)は、`npx cdk destroy`では消えない。ほかのCDKのハンズオンでも使うので、残してよい。
 
 ## うまくいかないとき
 

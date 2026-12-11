@@ -29,3 +29,11 @@ WordPressのサーバはAuto Scalingグループ（最小2・最大4・希望2�
 アーキテクチャ図については以下の通りです。編集元は [multi-az.drawio](multi-az.drawio) です。
 
 ![multi-az-wordpress.yaml の構成図](multi-az.png)
+
+## 削除
+
+使い終わったら、作成したスタックを削除してください。EC2、RDSなどは、削除するまで料金がかかります。
+
+```bash
+aws cloudformation delete-stack --stack-name <作成したスタック名>
+```
