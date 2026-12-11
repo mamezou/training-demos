@@ -16,7 +16,7 @@ Resources:
     UpdateReplacePolicy: Delete
     Properties:
       DBInstanceClass: db.t3.micro
-      AllocatedStorage: "10"
+      AllocatedStorage: "20"
       StorageType: gp2
       Engine: MySQL
       EngineVersion: '8.4'

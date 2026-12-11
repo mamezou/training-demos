@@ -369,7 +369,7 @@ IDE で作業するとき、GitHub Copilot とは主に次の形でやり取り�
 
 ### 📖 理論：Copilot Agent Mode とは
 
-Copilot の [agent mode](https://code.visualstudio.com/docs/copilot/chat/chat-agent-mode) は、AI 支援コーディングの次の段階です。自律的な相棒プログラマーとして、指示に応じて複数の手順にわたるコーディング作業を行います。
+Copilot の [agent mode](https://code.visualstudio.com/docs/agents/overview) は、AI 支援コーディングの次の段階です。自律的な相棒プログラマーとして、指示に応じて複数の手順にわたるコーディング作業を行います。
 
 Copilot Agent Mode は、コンパイルエラーや lint エラーに反応し、ターミナルやテストの出力を見ながら、作業が終わるまで自動で修正を繰り返します。
 

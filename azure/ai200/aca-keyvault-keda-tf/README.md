@@ -117,7 +117,7 @@ Container AppsとLog Analyticsは使用量課金、Key Vaultは操作課金な�
 terraform destroy
 ```
 
-確認を求められたら`yes`を入力する。`purge_protection_enabled = false`なのでボールトは削除されるが、論理削除の7日間は同名で再作成できない。すぐ同名で作り直したいときは、残っている論理削除ボールトをパージする。
+確認を求められたら`yes`を入力する。AzureRMプロバイダーの既定設定(`purge_soft_delete_on_destroy = true`)により、Terraformはボールト削除後にパージまで試みる(`purge_protection_enabled = false`かつ実行者にパージ権限があれば完了する)。パージに失敗して論理削除のボールトが残ったときは、次のコマンドでパージする。
 
 ```bash
 az keyvault list-deleted --query "[?contains(name, 'kv-lab-ai200')].name" -o tsv

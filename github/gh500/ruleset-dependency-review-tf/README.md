@@ -26,6 +26,7 @@
     - **Administration: Read and write**(リポジトリの作成、Ruleset、セキュリティ設定用)
     - **Contents: Read and write**(SECURITY.mdやワークフローファイルのコミット用)
     - **Environments: Read and write**(`production`環境の作成用)
+    - **Pull requests: Read and write**(`gh pr create`の実行用)
     - **Workflows: Read and write**(`.github/workflows/`配下のファイルはこの権限がないとpushできない)
     - Metadata: Read(権限を付けると自動的に付与される)
 - 手元のPCに以下が入っていること
