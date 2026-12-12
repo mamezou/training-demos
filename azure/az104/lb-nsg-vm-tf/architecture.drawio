@@ -1,0 +1,112 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="az104-lb-nsg-vm" name="Azure">
+    <mxGraphModel dx="1400" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="fontFamily=IPAPGothic;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="858" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="Standard パブリックロードバランサーによる VM 2 台への負荷分散・ヘルスプローブ・NSG の受信規則" vertex="1">
+          <mxGeometry height="34" width="1320" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="subscription" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0078D4;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=46;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#0078D4;" value="サブスクリプション" vertex="1">
+          <mxGeometry height="740" width="1080" x="280" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="subscription-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/general/Subscriptions.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="292" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0078D4;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="リソースグループ rg-&amp;lt;prefix&amp;gt;-lb-nsg-vm" vertex="1">
+          <mxGeometry height="670" width="1020" x="310" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/general/Resource_Groups.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="320" y="138" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="仮想ネットワーク vnet-&amp;lt;prefix&amp;gt;(10.0.0.0/16)" vertex="1">
+          <mxGeometry height="600" width="540" x="770" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Virtual_Networks.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="780" y="188" as="geometry" />
+        </mxCell>
+        <mxCell id="subnet" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="サブネット snet-web(10.0.1.0/24)・既定の送信アクセスなし" vertex="1">
+          <mxGeometry height="530" width="490" x="800" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="subnet-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Subnet.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="810" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="100" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="client-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="クライアント&#xa;ブラウザ・curl" vertex="1">
+          <mxGeometry height="44" width="184" x="40" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="pip" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Public_IP_Addresses.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="380" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="pip-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="パブリック IP&#xa;(Standard・静的)" vertex="1">
+          <mxGeometry height="44" width="164" x="330" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="lb" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Load_Balancers.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="580" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="lb-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="Standard&#xa;ロードバランサー" vertex="1">
+          <mxGeometry height="44" width="224" x="500" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="lb-detail" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#1F1F1F;" value="&lt;b&gt;lb-&amp;lt;prefix&amp;gt;&lt;/b&gt;&lt;br&gt;フロントエンド: fe-public&lt;br&gt;負荷分散ルール: TCP 80 → 80&lt;br&gt;ヘルスプローブ: HTTP 80 /(5 秒間隔)&lt;br&gt;送信元: AzureLoadBalancer" vertex="1">
+          <mxGeometry height="110" width="264" x="480" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="nsg" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Network_Security_Groups.svg;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="830" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="nsg-detail" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#1F1F1F;" value="&lt;b&gt;NSG nsg-&amp;lt;prefix&amp;gt;-web&lt;/b&gt;(サブネットに関連付け)&lt;br&gt;受信 Allow-HTTP: 優先度 200・TCP 80・送信元 Internet&lt;br&gt;SSH(22)を許可する規則は作らない" vertex="1">
+          <mxGeometry height="64" width="380" x="890" y="272" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-1" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/compute/Virtual_Machine.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="960" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-1-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="vm-1(パブリック IP なし)&#xa;Ubuntu 24.04・Standard_B1ls&#xa;python3 -m http.server 80" vertex="1">
+          <mxGeometry height="60" width="240" x="1036" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-2" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/compute/Virtual_Machine.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="960" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-2-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="vm-2(パブリック IP なし)&#xa;Ubuntu 24.04・Standard_B1ls&#xa;python3 -m http.server 80" vertex="1">
+          <mxGeometry height="60" width="240" x="1036" y="604" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client-pip" edge="1" parent="1" source="client" target="pip" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="① HTTP 80">
+          <mxGeometry x="-0.6" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pip-lb" edge="1" parent="1" source="pip" target="lb" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lb-vm1" edge="1" parent="1" source="lb" target="vm-1" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="① 負荷分散">
+          <mxGeometry x="0.55" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lb-vm2" edge="1" parent="1" source="lb" target="vm-2" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-probe-vm1" edge="1" parent="1" source="lb-detail" target="vm-1" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=1.5;dashed=1;dashPattern=7 5;fontSize=11;fontColor=#404040;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="② ヘルスプローブ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-probe-vm2" edge="1" parent="1" source="lb-detail" target="vm-2" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=1.5;dashed=1;dashPattern=7 5;fontSize=11;fontColor=#404040;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#AAAAAA;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontSize=12;fontStyle=1;fontColor=#1F1F1F;" value="凡例" vertex="1">
+          <mxGeometry height="92" width="236" x="30" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-http" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=2.5;strokeColor=#0078D4;" value="" vertex="1">
+          <mxGeometry height="8" width="46" x="44" y="632" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-http" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="① HTTP リクエスト" vertex="1">
+          <mxGeometry height="20" width="162" x="98" y="626" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-line-probe" parent="1" style="fontFamily=IPAPGothic;line;html=1;strokeWidth=1.5;strokeColor=#404040;dashed=1;dashPattern=7 5;" value="" vertex="1">
+          <mxGeometry height="8" width="46" x="44" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-text-probe" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="② ヘルスプローブ" vertex="1">
+          <mxGeometry height="20" width="162" x="98" y="654" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

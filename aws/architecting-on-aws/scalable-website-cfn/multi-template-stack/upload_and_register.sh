@@ -10,21 +10,17 @@ AWS_PROFILE="${AWS_PROFILE:-}"
 
 # Determine if a profile is specified
 if [ -n "$AWS_PROFILE" ]; then
-  PROFILE_OPTION="--profile $AWS_PROFILE"
+  PROFILE_ARGS=(--profile "$AWS_PROFILE")
 else
-  PROFILE_OPTION=""
+  PROFILE_ARGS=()
 fi
 
 # Function to check if S3 bucket exists, and create it if not
 check_and_create_bucket() {
   echo "Checking if S3 bucket '${S3_BUCKET_NAME}' exists..."
-  aws s3api head-bucket --bucket "${S3_BUCKET_NAME}" $PROFILE_OPTION > /dev/null 2>&1
-
-  if [ $? -ne 0 ]; then
+  if ! aws s3api head-bucket --bucket "${S3_BUCKET_NAME}" "${PROFILE_ARGS[@]}" > /dev/null 2>&1; then
     echo "S3 bucket '${S3_BUCKET_NAME}' does not exist. Creating..."
-    aws s3 mb "s3://${S3_BUCKET_NAME}" --region "${AWS_REGION}" $PROFILE_OPTION
-
-    if [ $? -ne 0 ]; then
+    if ! aws s3 mb "s3://${S3_BUCKET_NAME}" --region "${AWS_REGION}" "${PROFILE_ARGS[@]}"; then
       echo "Error: Failed to create S3 bucket '${S3_BUCKET_NAME}'."
       exit 1
     fi
@@ -43,12 +39,10 @@ upload_and_register() {
   local parameter_name="${file_name%.*}-url"
 
   # Replace backslashes with forward slashes (Windows compatibility)
-  parameter_name=$(echo "${parameter_name}" | sed "s/'//g")
+  parameter_name=${parameter_name//\'/}
 
   echo "Uploading ${file_name} to S3..."
-  aws s3 cp "${TEMPLATE_DIR}/${file_name}" "s3://${S3_BUCKET_NAME}/${s3_key}" --region "${AWS_REGION}" $PROFILE_OPTION
-
-  if [ $? -ne 0 ]; then
+  if ! aws s3 cp "${TEMPLATE_DIR}/${file_name}" "s3://${S3_BUCKET_NAME}/${s3_key}" --region "${AWS_REGION}" "${PROFILE_ARGS[@]}"; then
     echo "Error: Failed to upload ${file_name} to S3."
     return
   fi
@@ -58,14 +52,12 @@ upload_and_register() {
   echo "Generated Parameter Name: ${parameter_name}"
 
   echo "Registering ${parameter_name} in Parameter Store..."
-  aws ssm put-parameter \
+  if ! aws ssm put-parameter \
     --name "${parameter_name}" \
     --type String \
     --value "${s3_url}" \
     --overwrite \
-    --region "${AWS_REGION}" $PROFILE_OPTION
-
-  if [ $? -ne 0 ]; then
+    --region "${AWS_REGION}" "${PROFILE_ARGS[@]}"; then
     echo "Error: Failed to register ${parameter_name} in Parameter Store."
     return
   fi
@@ -83,7 +75,10 @@ fi
 check_and_create_bucket
 
 # Process templates in the directory
-for file in $(ls "${TEMPLATE_DIR}"); do
+for path in "${TEMPLATE_DIR}"/*; do
+  # ディレクトリが空のときはパターンがそのまま残るので飛ばす
+  [ -e "$path" ] || [ -L "$path" ] || continue
+  file=${path##*/}
   if [[ $file == *.yml || $file == *.yaml ]]; then
     upload_and_register "$file"
   else

@@ -3,11 +3,7 @@
 # Log the start of the script
 echo "$(date '+%Y-%m-%d %H:%M:%S') - Starting entrypoint script."
 
-# Retrieve database connection details
-DB_NAME=${DB_NAME}
-DB_USER=${DB_USER}
-DB_PASS=${DB_PASS}
-DB_HOST=${DB_HOST}
+# Database connection details (DB_NAME, DB_USER, DB_PASS, DB_HOST) come from environment variables
 
 # Check that the database credentials are set (DB_PASS is injected from Parameter Store by ECS)
 if [ -z "$DB_USER" ] || [ -z "$DB_PASS" ]; then

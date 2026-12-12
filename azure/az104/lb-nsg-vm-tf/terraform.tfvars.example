@@ -1,0 +1,4 @@
+prefix         = "lab-az104"
+location       = "japaneast"
+vm_size        = "Standard_B1ls"
+admin_username = "azureuser"

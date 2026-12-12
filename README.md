@@ -31,6 +31,38 @@
 
 ほかのコースは、今後足します。
 
+## ハンズオン一覧(横断カタログ)
+
+このリポジトリにあるハンズオン、デモ、配布資料をまとめた表です。始める前に、各手順の前提と削除の手順を確認してください。料金は条件や時期で変わります。
+
+課金の目安は次のとおりです。
+
+- **要削除**: 起動や保存を続けると料金がかかります。使い終わったら必ず削除してください。
+- **低額**: 主に使った量に応じて料金がかかります。使い終わったら削除してください。
+- **無料**: 記載の前提を満たせば、リソースの料金はかかりません。
+
+| クラウド / 分野 | コース | ハンズオン | 種別 | 構成図 | 課金・削除の注意 |
+| --- | --- | --- | --- | --- | --- |
+| AWS | [Architecting on AWS](aws/architecting-on-aws/) | [scalable-website-cfn](aws/architecting-on-aws/scalable-website-cfn/) | ハンズオン(CloudFormation) | あり | **要削除**(EC2、RDS など) |
+| AWS | [Architecting on AWS](aws/architecting-on-aws/) | [multi-template-stack](aws/architecting-on-aws/scalable-website-cfn/multi-template-stack/) | ハンズオン(CloudFormation) | なし | **要削除**(NAT ゲートウェイ、ALB、EC2、RDS、EFS) |
+| AWS | [Architecting on AWS](aws/architecting-on-aws/) | [fargate-wordpress-cdk](aws/architecting-on-aws/fargate-wordpress-cdk/) | ハンズオン(CDK) | あり | **要削除**(NAT ゲートウェイ、ALB、RDS、Fargate など) |
+| AWS | [Architecting on AWS](aws/architecting-on-aws/) | [redis-demo](aws/architecting-on-aws/redis-demo/) | ハンズオン(CDK、Docker Compose) | あり | **要削除**(AWS 版は東京で 1 時間約 0.08 USD の概算) |
+| AWS | [Advanced Architecting on AWS](aws/advanced-architecting-on-aws/) | [tgw-demo-share](aws/advanced-architecting-on-aws/tgw-demo-share/) | ハンズオン(CDK) | テキスト図 | **要削除**(Transit Gateway、EC2) |
+| AWS | [Advanced Architecting on AWS](aws/advanced-architecting-on-aws/) | [ecs-cicd-cdk](aws/advanced-architecting-on-aws/ecs-cicd-cdk/) | ハンズオン(CDK) | あり | **要削除**(ALB、Fargate)。削除後に残るリソースも確認 |
+| AWS | [Developing Generative AI Applications on AWS](aws/developing-genai/) | [bedrock-kb-rag-cdk](aws/developing-genai/bedrock-kb-rag-cdk/) | ハンズオン(CDK) | あり | **低額**(保存、検索、モデル呼び出し) |
+| AWS | [Advanced Generative AI Development on AWS](aws/advanced-developing-genai/) | [bedrock-guardrails-cdk](aws/advanced-developing-genai/bedrock-guardrails-cdk/) | ハンズオン(CDK) | あり | **低額**(ガードレールの評価、モデル推論) |
+| AWS | [AWS初級コース](aws/aws-fundamentals/) | [Technical Essentials の追加課題](aws/aws-fundamentals/technical-essentials-handout/) | 配布資料(演習) | なし | 研修のラボの追加課題(ラボ本体の手順は研修ポータル) |
+| Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
+| Azure | [AZ-900](azure/az900/) | [AZ-900 のラボ](azure/az900/handout/) | 配布資料(演習) | なし | 研修環境向け。自分で作成した VM などは削除 |
+| Azure / Microsoft 365 | [MS-4018](azure/ms4018/) | [MS-4018 のラボ](azure/ms4018/handout/) | 配布資料(演習) | なし | 全手順の実施には Microsoft 365 Copilot ライセンスが必要 |
+| Azure / Microsoft Entra | [SC-300](azure/sc300/) | [au-access-package-tf](azure/sc300/au-access-package-tf/) | ハンズオン(Terraform) | あり | **無料**(Entra ID P2 または試用版が必要)。使用後は削除 |
+| Azure / Microsoft Entra | [SC-300](azure/sc300/) | [ca-auth-strength-tf](azure/sc300/ca-auth-strength-tf/) | ハンズオン(Terraform) | あり | **無料**(Entra ID P1・P2 または試用版が必要)。使用後は削除 |
+| Azure / Microsoft Entra | [SC-300](azure/sc300/) | [oidc-federation-tf](azure/sc300/oidc-federation-tf/) | ハンズオン(Terraform) | あり | **無料**。使用後は削除 |
+| Azure | [AI-200](azure/ai200/) | [aca-keyvault-keda-tf](azure/ai200/aca-keyvault-keda-tf/) | ハンズオン(Terraform) | あり | **低額**(Container Apps、Log Analytics、Key Vault) |
+| GitHub | [GH-900](github/gh900/) | [GH-900 の演習](github/gh900/handout/) | 配布資料(演習) | なし | Codespaces は停止し、研修後に使わないものは削除 |
+| GitHub | [GH-500・GH-200](github/gh500/) | [ruleset-dependency-review-tf](github/gh500/ruleset-dependency-review-tf/) | ハンズオン(Terraform) | あり | **無料**(パブリックリポジトリ)。使用後はリポジトリとトークンを削除 |
+| セキュリティ | [セキュリティ研修](security/) | [web-sec-demo](security/web-sec-demo/) | デモ(Docker) | なし | **無料**(自分の PC で実行)。インターネットに公開しない |
+
 ## ライセンス
 
 内容の種類ごとに、次のライセンスで提供します。著作権者は Yuki Tanaka です。

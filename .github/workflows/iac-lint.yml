@@ -1,0 +1,109 @@
+name: IaC とスクリプトの静的チェック
+
+# Terraform、CloudFormation、CDK、シェルスクリプトを静的に検査する。
+# クラウドには接続しないので、認証情報は要らない。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - name: 書式を検査する
+        run: terraform fmt -check -recursive -diff
+
+      # versions.tf があるディレクトリを対象にするので、追加したハンズオンも自動で検査される。
+      # 1つ失敗しても残りを検査し、最後にまとめて失敗させる。
+      - name: 構文と型を検査する
+        run: |
+          failed=()
+          while IFS= read -r file; do
+            dir=$(dirname "$file")
+            echo "::group::$dir"
+            terraform -chdir="$dir" init -backend=false -input=false &&
+              terraform -chdir="$dir" validate || failed+=("$dir")
+            echo "::endgroup::"
+          done < <(find . -name versions.tf -not -path '*/.terraform/*' | sort)
+          if ((${#failed[@]})); then
+            printf '::error::失敗: %s\n' "${failed[@]}"
+            exit 1
+          fi
+
+  cloudformation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # 版を上げると検査項目が増えるので固定する
+      - name: cfn-lint を入れる
+        run: pip install cfn-lint==1.63.0
+
+      # 次の2つは、ハンズオンの手順を短くするためのテンプレートの作りに対する警告なので除外する。
+      #   W1011: DB のパスワードを NoEcho のパラメータで受け取っている
+      #   W2501: DB のパスワードを ssm-secure ではなく ssm の動的参照で読んでいる
+      # それ以外の警告とエラーは失敗にする。
+      - name: テンプレートを検査する
+        run: |
+          find aws/architecting-on-aws/scalable-website-cfn \( -name '*.yaml' -o -name '*.yml' \) -print0 |
+            xargs -0 cfn-lint --ignore-checks W1011 W2501 --
+
+  cdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # cdk.json があるディレクトリを対象にする。test/ にテストがあれば実行する。
+      - name: 型検査とテストを実行する
+        run: |
+          failed=()
+          while IFS= read -r file; do
+            dir=$(dirname "$file")
+            echo "::group::$dir"
+            (
+              cd "$dir" &&
+                npm ci --no-audit --no-fund &&
+                npx --no-install tsc --noEmit &&
+                if [ -n "$(find test -name '*.test.ts' 2>/dev/null)" ]; then npm test; fi
+            ) || failed+=("$dir")
+            echo "::endgroup::"
+          done < <(find . -name cdk.json -not -path '*/node_modules/*' -not -path '*/cdk.out/*' | sort)
+          if ((${#failed[@]})); then
+            printf '::error::失敗: %s\n' "${failed[@]}"
+            exit 1
+          fi
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      # shellcheck は ubuntu-latest に入っているものを使う
+      - name: シェルスクリプトを検査する
+        run: |
+          shellcheck --version
+          find . -name '*.sh' -not -path '*/node_modules/*' -print0 | xargs -0 shellcheck
