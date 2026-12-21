@@ -8,7 +8,7 @@
   - IAMユーザーには`AdministratorAccess`と`SignInLocalDevelopmentAccess`のポリシーを付ける。`SignInLocalDevelopmentAccess`は`aws login`に要る
   - IAM Identity Center(AWS SSO)を使う人は、手順3の`aws sso login`で進める
 - GitHubアカウント
-- Node.js 18以上
+- Node.js 22以上
 - AWS CLI 2.32.0以上(`aws --version`で確かめる。`aws login`は2.32.0から使える)
 - Git
 

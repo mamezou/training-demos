@@ -22,7 +22,7 @@ WordPressをAWS Fargateのコンテナで動かす環境を、AWS CDKで作る�
 ## 前提
 
 - AWSアカウントと、管理者権限でログインできるAWS CLIのプロファイル
-- Node.js 18以上
+- Node.js 22以上
 - AWS CLI v2。`aws login`を使うときは2.32.0以上
 - Docker(WordPressのイメージを手元でビルドする。Apple SiliconのMacでも、Fargateに合わせてamd64のイメージを作る)
 - Git

@@ -32,7 +32,7 @@ Amazon Bedrock Knowledge BasesのRAGを、ベクトルストアにAmazon S3 Vect
 ## 前提
 
 - AWSアカウントと、管理者権限でログインできるAWS CLIのプロファイル
-- Node.js 20以上
+- Node.js 22以上
 - AWS CLI v2の2.32.0以上(`aws login`と`aws s3vectors`のコマンドを使う)
 - Anthropicのモデルの初回利用のフォーム(ユースケースの申請)を、このアカウントか組織の管理アカウントで提出してあること。まだなら、Amazon Bedrockのコンソールの[Model catalog]でClaude Haiku 4.5を選んでプレイグラウンドで開き、表示されるフォームを提出する
 - Git

@@ -29,7 +29,7 @@
 
 ### 必要なツール
 - Git
-- Node.js (v18以降推奨)
+- Node.js 22以上
 - AWS CLI (設定済み)
 - AWS CDK CLI
 
