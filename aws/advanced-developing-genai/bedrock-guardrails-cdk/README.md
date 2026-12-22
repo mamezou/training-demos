@@ -21,7 +21,7 @@ Amazon Bedrock Guardrailsのガードレールと、その版(Guardrail Version)
 ## 前提
 
 - AWSアカウントと、管理者権限でログインできるAWS CLIのプロファイル
-- Node.js 20以上
+- Node.js 22以上
 - AWS CLI v2。`aws login`を使うときは2.32.0以上
 - Git
 
