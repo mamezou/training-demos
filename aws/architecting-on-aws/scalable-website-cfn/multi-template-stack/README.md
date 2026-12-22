@@ -45,6 +45,17 @@ aws cloudformation deploy \
 ./upload_and_register.sh
 ```
 
+バケット作成、S3アップロード、Parameter Store登録のいずれかに失敗すると、終了コード1で直ちに停止します。アップロードに失敗したテンプレートのParameter Store登録と、後続テンプレートの処理は実行しません。全件成功メッセージと終了コード0は、すべての処理が成功した場合のみ返します。停止前に成功したアップロードや登録は元に戻しません。
+
+#### **単体テスト（AWS接続不要）**
+このディレクトリで以下を実行してください。
+
+```bash
+bash test_upload_and_register.sh
+```
+
+一時ディレクトリとPATH上の偽の`aws`コマンドを使用し、全件成功、バケット作成成功・失敗、アップロード失敗、Parameter Store登録失敗を検証します。`AWS_PROFILE`の指定有無とリージョン引数も確認します。実AWSへの接続や認証情報は不要です。一時ファイルはテスト終了時に削除します。
+
 #### **出力例**
 ```
 Uploading computing.yml to S3...
@@ -155,6 +166,7 @@ aws cloudformation delete-stack --stack-name setup-parameters-stack --region ap-
 ├── setup-parameters.yml
 ├── main.yml
 ├── upload_and_register.sh
+├── test_upload_and_register.sh
 └── README.md
 ```
 
