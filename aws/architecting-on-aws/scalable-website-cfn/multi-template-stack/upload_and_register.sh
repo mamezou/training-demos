@@ -44,7 +44,7 @@ upload_and_register() {
   echo "Uploading ${file_name} to S3..."
   if ! aws s3 cp "${TEMPLATE_DIR}/${file_name}" "s3://${S3_BUCKET_NAME}/${s3_key}" --region "${AWS_REGION}" "${PROFILE_ARGS[@]}"; then
     echo "Error: Failed to upload ${file_name} to S3."
-    return
+    return 1
   fi
 
   # Debug log for parameter name and S3 URL
@@ -59,7 +59,7 @@ upload_and_register() {
     --overwrite \
     --region "${AWS_REGION}" "${PROFILE_ARGS[@]}"; then
     echo "Error: Failed to register ${parameter_name} in Parameter Store."
-    return
+    return 1
   fi
 
   echo "Uploaded and registered: ${file_name} -> ${parameter_name}"
@@ -80,7 +80,7 @@ for path in "${TEMPLATE_DIR}"/*; do
   [ -e "$path" ] || [ -L "$path" ] || continue
   file=${path##*/}
   if [[ $file == *.yml || $file == *.yaml ]]; then
-    upload_and_register "$file"
+    upload_and_register "$file" || exit 1
   else
     echo "Skipping non-template file: $file"
   fi
