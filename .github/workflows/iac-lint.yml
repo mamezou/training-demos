@@ -66,6 +66,28 @@ jobs:
           find aws/architecting-on-aws/scalable-website-cfn \( -name '*.yaml' -o -name '*.yml' \) -print0 |
             xargs -0 cfn-lint --ignore-checks W1011 W2501 --
 
+  python-scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Python の依存関係を入れる
+        run: pip install -r scripts/requirements.txt
+
+      - name: スクリプトの単体テストを実行する
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: 削除手順の漏れを検査する
+        run: python3 scripts/check_cleanup_steps.py
+
+      - name: 非推奨ランタイムの表記を検査する
+        run: python3 scripts/check_deprecated_runtimes.py
+
   cdk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
