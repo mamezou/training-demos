@@ -612,7 +612,9 @@ az network nsg rule update -g "$RG" --nsg-name "$NSG" -n Allow-SSH-From-Lab \
 
 ### 8. 作り直しのデプロイで、コンテナーの作成に失敗する
 
-前回のコンテナーが、論理的な削除の状態で残っている可能性があります。`az backup deleted-vault list --location "$LOCATION" -o table`で確かめます。残っていれば、手順3の`-p`に`prefix=az104mon2`のような別の値を足します。
+現在のSecure by Defaultの仕様では、前回のコンテナーが論理的な削除の状態で残っていても、保持期間中に同じリソースグループへ同名のコンテナーを作成できます。そのため、論理削除のコンテナーが残っているだけで、同名の作成が必ず失敗するわけではありません。失敗したときは、デプロイのエラーメッセージで原因を確かめます。
+
+前回のバックアップ項目やコンテナーが論理削除の状態で残っていると、古い項目の復旧・再保護と新しい演習の区別が付きにくくなります。`az backup deleted-vault list --location "$LOCATION" -o table`で残っているコンテナーを確かめられます。演習を最初からやり直すときは、必須ではありませんが、手順3の`-p`に`prefix=az104mon2`のような別の値を足して名前を分けるのが確実です。
 
 ## 理解度確認問題
 
@@ -908,7 +910,44 @@ az backup item list -g "$RG" --vault-name "$VAULT" \
 
 このリソースグループにあるNICと、どこにも接続されていないディスクをすべて消します。演習以外のリソースを入れている場合は、実行しないでください。
 
-### 削除3. Recovery Servicesコンテナーを削除する
+### 削除3. Instant Restore のスナップショットを選んで削除する
+
+Azure Backupは、Instant Restoreに使うスナップショットを`Microsoft.Compute/restorePointCollections`として`AzureBackupRG_<リージョン>_<番号>`に作ります。VMやリソースグループを消しても、このスナップショットはポリシーに設定されたInstant Restore用の保持期間までは残り、残っている間はスナップショットのストレージ料金がかかります。コンテナー内のバックアップデータとは別なので、この演習では明示的に消します。
+
+まず、この演習のVMの名前で始まるものだけを一覧します。
+
+```bash
+az resource list --resource-type Microsoft.Compute/restorePointCollections \
+  --query "[?starts_with(name, 'AzureBackup_${VM}_')].{name:name,resourceGroup:resourceGroup,id:id}" \
+  -o table
+```
+
+**確認**: 表示される名前がすべて`AzureBackup_${VM}_`で始まること。`AzureBackupRG_*`は、同じリージョンでバックアップするほかのVMと共有されることがあるため、リソースグループ自体は削除しないでください。何も表示されない場合は、消すものはありません。
+
+名前を確かめたら、一覧に出たrestore point collectionだけを削除します。
+
+```bash
+az resource list --resource-type Microsoft.Compute/restorePointCollections \
+  --query "[?starts_with(name, 'AzureBackup_${VM}_')].id" -o tsv |
+  while IFS= read -r id; do
+    printf '%s\n' "$id"
+    az resource delete --ids "$id"
+  done
+```
+
+この操作で消えるのはInstant Restore用のスナップショットだけで、コンテナーへ転送済みのバックアップデータではありません。それでも、`AzureBackup_${VM}_`で始まらないものは消さないでください。
+
+削除できたことを確かめます。
+
+```bash
+az resource list --resource-type Microsoft.Compute/restorePointCollections \
+  --query "[?starts_with(name, 'AzureBackup_${VM}_')].{name:name,resourceGroup:resourceGroup}" \
+  -o table
+```
+
+**期待結果**: 何も表示されない。
+
+### 削除4. Recovery Servicesコンテナーを削除する
 
 ```bash
 az version --query '"azure-cli"' -o tsv
@@ -917,10 +956,10 @@ az backup vault delete -g "$RG" -n "$VAULT" --yes
 
 結果は、Azure CLIの版とコンテナーの状態で変わります。公式ドキュメントでも、ページによって説明が異なります。
 
-- **成功した場合**: 論理的な削除の状態の項目だけが残るコンテナーは、コンテナーごと論理的な削除の状態に移る。保持期間が過ぎると完全に消える。削除4に進む
+- **成功した場合**: 論理的な削除の状態の項目だけが残るコンテナーは、コンテナーごと論理的な削除の状態に移る。保持期間が過ぎると完全に消える。削除5に進む
 - **論理的な削除の項目が原因で失敗した場合**: Azure CLIを更新して、もう一度試す。それでも失敗するなら、削除2で項目が消えるまで(既定では削除から14日)待ち、同じコマンドを実行する。コンテナーは自動では消えないので、日付をカレンダーに入れておく
 
-### 削除4. リソースグループを削除する
+### 削除5. リソースグループを削除する
 
 コンテナーが残っていないときだけ、リソースグループを削除します。
 
@@ -928,27 +967,31 @@ az backup vault delete -g "$RG" -n "$VAULT" --yes
 ( set -e
   VAULTS=$(az backup vault list -g "$RG" --query '[].name' -o tsv)
   if [ -n "$VAULTS" ]; then
-    echo "コンテナーが残っています。削除3に戻ってください: $VAULTS"
+    echo "コンテナーが残っています。削除4に戻ってください: $VAULTS"
     exit 1
   fi
   az group delete -n "$RG" --yes
 )
 ```
 
-### 削除5. 残っているものがないかを確かめる
+### 削除6. 残っているものがないかを確かめる
 
 ```bash
 az group exists -n "$RG"
 az resource list --tag lab=az104-monitor-backup -o table
 az backup deleted-vault list --location "$LOCATION" -o table
-az group list --query "[?starts_with(name, 'AzureBackupRG_')].name" -o tsv
+az resource list --resource-type Microsoft.Compute/restorePointCollections \
+  --query "[?starts_with(name, 'AzureBackup_${VM}_')].{name:name,resourceGroup:resourceGroup}" \
+  -o table
 ```
 
 **期待結果**:
 
 - 1つ目は`false`、2つ目は何も表示されない
-- 3つ目に`rsv-az104mon`が表示されたら、論理的な削除の状態で残っている。保持期間が過ぎてから、もう一度確かめる
-- 4つ目に`AzureBackupRG_japaneast_1`などが表示されたら、Azure Backupが作ったスナップショット用のリソースグループが残っている。`az resource list -g <名前> -o table`で中身を見て、空なら削除する。**ほかのVMのバックアップも同じリソースグループを使う**ので、中身があるときは消さない
+- 3つ目に`$VAULT`が表示されたら、論理的な削除の状態で残っている。保持期間が過ぎてから、もう一度確かめる
+- 4つ目は何も表示されない。表示されたら削除3に戻り、名前が`AzureBackup_${VM}_`で始まることを確かめて削除する
+
+`AzureBackupRG_japaneast_1`などのリソースグループ自体は残っていても課金されず、同じリージョンのほかのVMのバックアップと共有されます。この演習の片付けでは、リソースグループごと消さず、restore point collectionだけを消します。
 
 最後に、演習用のSSH鍵を消します。
 
@@ -966,5 +1009,6 @@ rm ~/.ssh/az104_lab ~/.ssh/az104_lab.pub
 - [拡張ポリシーでAzure VMをバックアップする](https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy)
 - [Azure VMのバックアップからファイルを回復する](https://learn.microsoft.com/azure/backup/backup-azure-restore-files-from-vm)
 - [Azure CLIでVMを復元する](https://learn.microsoft.com/azure/backup/tutorial-restore-disk)
+- [Instant Restoreの機能とスナップショットのストレージコスト](https://learn.microsoft.com/azure/backup/backup-instant-restore-capability)
 - [論理的な削除による既定の保護](https://learn.microsoft.com/azure/backup/secure-by-default)
 - [Recovery Servicesコンテナーを削除する](https://learn.microsoft.com/azure/backup/backup-azure-delete-vault)

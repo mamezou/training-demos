@@ -118,6 +118,22 @@ class MonitorBackupLabTest(unittest.TestCase):
         self.assertIn("LAB_DATA_MISSING", self.bicep)
         self.assertIn("LAB_DATA_MISSING", cloud_init)
 
+    def test_restore_point_collection_cleanup_is_selective(self) -> None:
+        section = between(self.readme, "### 削除3.", "### 削除4.")
+        self.assertIn("Microsoft.Compute/restorePointCollections", section)
+        self.assertIn("starts_with(name, 'AzureBackup_${VM}_')", section)
+        self.assertIn('az resource delete --ids "$id"', section)
+        self.assertLess(section.index("az resource list"), section.index("az resource delete"))
+        self.assertNotIn("az group delete", section)
+        self.assertIn("リソースグループ自体は削除しない", section)
+
+    def test_soft_deleted_vault_troubleshooting_is_current(self) -> None:
+        section = between(self.readme, "### 8. 作り直しのデプロイ", "\n## 理解度確認問題")
+        self.assertIn("同名のコンテナーを作成できます", section)
+        self.assertIn("必ず失敗するわけではありません", section)
+        self.assertIn("prefix=az104mon2", section)
+        self.assertNotIn("残っていれば、手順3", section)
+
     def test_deletion_order(self) -> None:
         section = self.readme[self.readme.index("\n## 削除\n"):]
         positions = [section.index(command) for command in (
