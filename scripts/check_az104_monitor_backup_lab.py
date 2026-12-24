@@ -123,7 +123,9 @@ class MonitorBackupLabTest(unittest.TestCase):
         self.assertIn("Microsoft.Compute/restorePointCollections", section)
         self.assertIn("starts_with(name, 'AzureBackup_${VM}_')", section)
         self.assertIn('az resource delete --ids "$id"', section)
-        self.assertLess(section.index("az resource list"), section.index("az resource delete"))
+        # 同名のVMがほかにもあり得るので、作成元のVMを確かめてから消す
+        self.assertLess(section.index("sourceVm:source.id"),
+                        section.index('az resource delete --ids "$id"'))
         self.assertNotIn("az group delete", section)
         self.assertIn("リソースグループ自体は削除しない", section)
 
