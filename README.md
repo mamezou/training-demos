@@ -23,6 +23,7 @@
 ### GitHub
 
 - [GH-900 GitHub Foundationsの配布資料](github/gh900/)
+- [GH-300のハンズオン](github/gh300/)
 - [GH-500・GH-200のデモの構成図とハンズオン](github/gh500/)
 
 ### セキュリティ
@@ -60,6 +61,7 @@
 | Azure / Microsoft Entra | [SC-300](azure/sc300/) | [oidc-federation-tf](azure/sc300/oidc-federation-tf/) | ハンズオン(Terraform) | あり | **無料**。使用後は削除 |
 | Azure | [AI-200](azure/ai200/) | [aca-keyvault-keda-tf](azure/ai200/aca-keyvault-keda-tf/) | ハンズオン(Terraform) | あり | **低額**(Container Apps、Log Analytics、Key Vault) |
 | GitHub | [GH-900](github/gh900/) | [GH-900 の演習](github/gh900/handout/) | 配布資料(演習) | なし | Codespaces は停止し、研修後に使わないものは削除 |
+| GitHub / AWS | [GH-300](github/gh300/) | [oidc-aws-deploy](github/gh300/oidc-aws-deploy/) | ハンズオン(Terraform、GitHub Actions) | あり | **低額**(S3 の保存とリクエスト)。サイトが公開されるため、使用後は AWS のリソースとリポジトリを削除 |
 | GitHub | [GH-500・GH-200](github/gh500/) | [ruleset-dependency-review-tf](github/gh500/ruleset-dependency-review-tf/) | ハンズオン(Terraform) | あり | **無料**(パブリックリポジトリ)。使用後はリポジトリとトークンを削除 |
 | セキュリティ | [セキュリティ研修](security/) | [web-sec-demo](security/web-sec-demo/) | デモ(Docker) | なし | **無料**(自分の PC で実行)。インターネットに公開しない |
 

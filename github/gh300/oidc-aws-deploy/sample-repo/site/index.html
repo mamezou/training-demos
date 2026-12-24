@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OIDCデプロイのハンズオン</title>
+    <style>
+      body { font-family: sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.7; }
+      code { overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <h1>デプロイできました</h1>
+    <p>このページは、GitHub Actionsが長期アクセスキーを使わずにS3へ配置しました。</p>
+    <p>デプロイしたコミット: <code id="commit">読み込み中</code></p>
+    <script>
+      // 同じオリジンのファイルを相対パスで読むので、CORSの設定は要らない
+      const commit = document.getElementById("commit");
+      fetch("version.json")
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then((version) => { commit.textContent = version.commit; })
+        .catch((error) => { commit.textContent = `version.jsonを読めません(${error.message})`; });
+    </script>
+  </body>
+</html>

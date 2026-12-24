@@ -1,0 +1,11 @@
+# 値はすべて見本。README の手順3で、自分の値を入れた terraform.tfvars を作る。
+github_owner    = "octo-org"
+github_owner_id = "123456"
+github_repo     = "lab-gh300-oidc-deploy"
+github_repo_id  = "456789"
+
+# AWSアカウントにGitHubのOIDCプロバイダーがすでにある場合
+# create_oidc_provider = false
+
+# 2026-07-15より前に作り、新形式に切り替えていないリポジトリを使う場合
+# use_immutable_subject = false
