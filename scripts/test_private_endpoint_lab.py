@@ -17,7 +17,7 @@ LAB = REPO_ROOT / "azure/az104/private-endpoint-storage-bicep"
 LAB_LINK = "azure/az104/private-endpoint-storage-bicep/"
 
 GUID = re.compile(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", re.I)
-# 組み込みロール「ストレージ BLOB データ共同作成者」。全テナント共通の公開値
+# 組み込みロール Storage Blob Data Contributor。全テナント共通の公開値
 PUBLIC_GUIDS = {"ba92f5b4-2d11-453d-a403-e96b0029c9fe"}
 
 
@@ -43,6 +43,18 @@ class PrivateEndpointLabTest(unittest.TestCase):
         self.assertIn(f"RG={created[1]}\n", section)
         self.assertIn('az group delete -n "$RG" --yes', section)
         self.assertIn('az group exists -n "$RG"', section)
+        self.assertIn('az resource list -g "$RG" --query "[].{name:name, type:type}" -o table', section)
+        self.assertIn('az group exists -n NetworkWatcherRG', section)
+        self.assertIn('機械的に削除せず', section)
+
+    def test_default_vm_size_is_current_generation(self):
+        self.assertIn("param vmSize string = 'Standard_B2ats_v2'", read(LAB / "main.bicep"))
+
+    def test_rbac_comment_matches_actual_permission(self):
+        bicep = read(LAB / "main.bicep")
+        self.assertIn("Blob の読み書き・削除を行う組み込みロール", bicep)
+        self.assertIn("Storage Blob Data Contributor", bicep)
+        self.assertIn("Storage Account スコープに限定", bicep)
 
     def test_outputs_used_in_readme_exist(self):
         used = set(re.findall(r"\$\(output (\w+)\)", read(LAB / "README.md")))

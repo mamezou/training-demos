@@ -38,7 +38,7 @@ flowchart LR
 | Storage Account | `stlab`で始まる名前。`publicNetworkAccess`は`Disabled`。アカウントキーの認証も無効にし、Microsoft Entra IDの認証だけを使う。コンテナー`lab`を持つ |
 | Private Endpoint | `pe-lab-az104-blob`。`snet-pe`のプライベートIPを1つ使い、Storage AccountのBlobサービスにつなぐ |
 | Private DNS Zone | `privatelink.blob.core.windows.net`。`link-vnet`でVNetにリンクする。DNSゾーングループにより、Private EndpointのIPがAレコードに自動で登録される |
-| 検証用VM | `vm-client`(Ubuntu 24.04、`Standard_B1ls`)。マネージドIDに、このStorage Accountだけを対象とする`ストレージ BLOB データ共同作成者`を割り当てる |
+| 検証用VM | `vm-client`(Ubuntu 24.04、`Standard_B2ats_v2`)。マネージドIDに、BlobコンテナーとBlobの読み書き・削除ができる`Storage Blob Data Contributor`を、このStorage Accountのスコープだけに割り当てる |
 | NSG | `nsg-lab-az104-client`。規則を追加しないので、インターネットからの受信は既定の規則で拒否される |
 | パブリックIP | `pip-lab-az104-client`。VMから外への送信にだけ使う |
 
@@ -56,12 +56,12 @@ VMにはSSHでログインせず、AzureのRun Commandでスクリプトを実�
 
 ### 課金の目安
 
-作成している間、次の料金がかかる。合計は1時間あたり約0.025ドル、1日つけたままにすると約0.6ドルになる。2026年12月時点の目安で、Private EndpointとPrivate DNS Zoneは米国の公開価格、それ以外は東日本リージョンの価格(USD)を使った。実際の料金は[料金計算ツール](https://azure.microsoft.com/pricing/calculator/)で確かめる。
+作成している間、次の料金がかかる。合計は1時間あたり約0.030ドル、1日つけたままにすると約0.72ドルになる。2026年12月時点の目安で、Private EndpointとPrivate DNS Zoneは米国の公開価格、それ以外は東日本リージョンの価格(USD)を使った。実際の料金は[料金計算ツール](https://azure.microsoft.com/pricing/calculator/)で確かめる。
 
 | リソース | 単価 | 数 |
 |---|---|---|
 | Private Endpoint | 0.01ドル/時間 + 処理データ 0.01ドル/GB | 1 |
-| VM `Standard_B1ls`(Linux) | 0.0068ドル/時間 | 1台 |
+| VM `Standard_B2ats_v2`(Linux) | 0.0123ドル/時間 | 1台 |
 | Standard 静的パブリックIP | 0.005ドル/時間 | 1 |
 | OSディスク Standard HDD S4(30 GiB) | 1.536ドル/月 | 1本 |
 | Private DNS Zone | 0.50ドル/月 + クエリ 0.40ドル/100万件 | 1 |
@@ -214,7 +214,7 @@ az network private-dns link vnet create -g "$RG" -z "$ZONE" -n link-vnet \
 | 症状 | 原因と対処 |
 |---|---|
 | デプロイが`AuthorizationFailed`で失敗し、`roleAssignments/write`と表示される | ロールを割り当てる権限がない。[前提](#前提)の権限を確かめる |
-| デプロイが`SkuNotAvailable`やクォータの超過で失敗する | `az vm list-skus -l japaneast --size Standard_B -o table`で使えるサイズを探し、手順2のデプロイに`vmSize=Standard_B1s`のように追加する(`--parameters`の値を空白で区切って並べる) |
+| デプロイが`SkuNotAvailable`やクォータの超過で失敗する | `az vm list-skus -l japaneast --size Standard_B2 -o table`で制限のないv2世代のサイズを探し、手順2のデプロイの`--parameters`に`vmSize=Standard_B2ts_v2`や`vmSize=Standard_B2s_v2`を追加する(`--parameters sshPublicKey="$(cat lab_ssh_key.pub)" vmSize=Standard_B2ts_v2`のように、値を空白で区切って並べる) |
 | 手順5でパブリックIPになる | VNetのリンクがない、またはAレコードがない。`az network private-dns link vnet list -g "$RG" -z "$ZONE" -o table`と手順3の`record-set a list`で確かめる。変更した直後なら1〜2分待つ |
 | 手順5で`名前解決: 失敗`になる | リンクはあるがAレコードがない。手順2のデプロイを再実行すると、DNSゾーングループが作り直される |
 | `AuthorizationPermissionMismatch`が10分以上続く | `az role assignment list --scope "$(az storage account show -g "$RG" -n "$SA" --query id -o tsv)" -o table`で、割り当てがあるか確かめる |
@@ -245,7 +245,14 @@ az group delete -n "$RG" --yes
 az group exists -n "$RG"
 ```
 
-`true`と表示されたときや、削除が失敗したときは、`az lock list -g "$RG" -o table`で削除ロックが付いていないかを確かめ、ロックを外してからもう一度削除する。
+`true`と表示されたときや、削除が失敗したときは、何が残っているかを確かめる。
+
+```bash
+az resource list -g "$RG" --query "[].{name:name, type:type}" -o table
+az lock list -g "$RG" -o table
+```
+
+VMのディスク(`Microsoft.Compute/disks`)、Private Endpoint(`Microsoft.Network/privateEndpoints`)、Private DNS Zone(`Microsoft.Network/privateDnsZones`)などが残っていたら、削除ロックが付いていないかを確かめる。ロックを外してから、`az group delete -n "$RG" --yes`をもう一度実行する。
 
 最後に、手元のSSH鍵を削除する。
 
@@ -253,7 +260,16 @@ az group exists -n "$RG"
 rm -f lab_ssh_key lab_ssh_key.pub
 ```
 
-VNetを初めて作ったサブスクリプションでは、Azureが`NetworkWatcherRG`リソースグループを自動で作ることがある。Network Watcher自体に料金はかからず、このハンズオンの削除では消えない。
+VNetを初めて作ったサブスクリプションでは、Azureが`NetworkWatcherRG`リソースグループを自動で作ることがある。Network Watcher自体に料金はかからず、このハンズオンの削除では消えない。残っているかどうかと中身は、次のコマンドで確かめられる。
+
+```bash
+if [ "$(az group exists -n NetworkWatcherRG)" = "true" ]; then
+  az resource list -g NetworkWatcherRG \
+    --query "[].{name:name, type:type, location:location}" -o table
+fi
+```
+
+`NetworkWatcherRG`は、同じサブスクリプションの他リージョンや既存環境のNetwork Watcherと共用されることがある。このハンズオンで自動作成された可能性があっても機械的に削除せず、消すかどうかは中身と利用状況を確かめて判断する。
 
 ## 参考
 

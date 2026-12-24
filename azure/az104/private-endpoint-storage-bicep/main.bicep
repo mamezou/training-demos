@@ -12,7 +12,7 @@ param prefix string = 'lab-az104'
 param location string = resourceGroup().location
 
 @description('検証用 VM のサイズ')
-param vmSize string = 'Standard_B1ls'
+param vmSize string = 'Standard_B2ats_v2'
 
 @description('検証用 VM の管理者ユーザー名')
 param adminUsername string = 'azureuser'
@@ -26,7 +26,7 @@ var storageAccountName = 'stlab${uniqueString(resourceGroup().id)}'
 // Blob の Private Endpoint で使うゾーン名は固定 (privatelink.blob.core.windows.net)。変えると名前解決できない
 var privateDnsZoneName = 'privatelink.blob.${environment().suffixes.storage}'
 
-// 組み込みロール「ストレージ BLOB データ共同作成者」。ID は全テナント共通の公開値
+// 組み込みロール Storage Blob Data Contributor。ID は全テナント共通の公開値
 var blobDataContributorRoleId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 
 // ---------------------------------------------------------------
@@ -250,7 +250,9 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
   }
 }
 
-// VM のマネージド ID に、この Storage Account の Blob の読み書きだけを許可する
+// VM のマネージド ID に、Blob の読み書き・削除を行う組み込みロール
+// Storage Blob Data Contributor (Blob コンテナーの読み書き・削除も含む) を、
+// この Storage Account スコープに限定して割り当てる
 resource blobRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(storage.id, vm.id, blobDataContributorRoleId)
   scope: storage
