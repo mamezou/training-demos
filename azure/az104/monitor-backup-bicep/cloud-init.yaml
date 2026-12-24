@@ -1,0 +1,66 @@
+#cloud-config
+# 演習用のデータと、障害を模擬するための小さなスクリプトを VM に置く。
+# パッケージは追加しない(Ubuntu のイメージに最初から入っているものだけで動く)。
+write_files:
+  # バックアップと復元の対象にするデータ
+  - path: /srv/lab-data/orders.csv
+    owner: root:root
+    permissions: "0644"
+    content: |
+      order_id,item,quantity
+      1001,notebook,3
+      1002,pencil,12
+      1003,eraser,5
+
+  # データが無い、または空のときに、syslog へエラーを書く
+  - path: /usr/local/sbin/lab-health-check
+    owner: root:root
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      FILE=/srv/lab-data/orders.csv
+      if [ ! -s "$FILE" ]; then
+        logger -p user.err -t lab-health "LAB_DATA_MISSING $FILE"
+      fi
+
+  # すべての vCPU に 15 分間だけ負荷をかける
+  - path: /usr/local/sbin/lab-cpu-load
+    owner: root:root
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      i=0
+      while [ "$i" -lt "$(nproc)" ]; do
+        timeout 900 yes > /dev/null &
+        i=$((i + 1))
+      done
+      wait
+
+  - path: /etc/systemd/system/lab-health.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=AZ-104 lab data health check
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/lab-health-check
+
+  - path: /etc/systemd/system/lab-health.timer
+    owner: root:root
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Run the AZ-104 lab data health check every minute
+
+      [Timer]
+      OnCalendar=minutely
+      AccuracySec=1s
+
+      [Install]
+      WantedBy=timers.target
+
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, lab-health.timer]
