@@ -918,13 +918,13 @@ Azure Backupは、Instant Restoreに使うスナップショットを`Microsoft.
 
 ```bash
 az restore-point collection list-all \
-  --query "[?starts_with(name, 'AzureBackup_${VM}_')].{name:name,resourceGroup:resourceGroup,sourceVm:source.id}" \
+  --query "[?starts_with(name, 'AzureBackup_${VM}_')].{id:id,name:name,sourceVm:source.id}" \
   -o json
 ```
 
 **確認**:
 
-- 表示される名前がすべて`AzureBackup_${VM}_`で始まり、`sourceVm`がこの演習のリソースグループ(`$RG`)のVMであること(大文字と小文字の違いは無視してよい)。VMの名前は既定値のままだと全員同じなので、サブスクリプションを共有していると、ほかの人のVMのスナップショットも一覧に出る。1つでも混ざっていたら次のコマンドは実行せず、自分のものだけを`az resource delete --ids <ID>`で消す
+- 表示される`id`に`AzureBackupRG_`のリソースグループ名が含まれ、`name`がすべて`AzureBackup_${VM}_`で始まり、`sourceVm`がこの演習のリソースグループ(`$RG`)のVMであること(大文字と小文字の違いは無視してよい)。VMの名前は既定値のままだと全員同じなので、サブスクリプションを共有していると、ほかの人のVMのスナップショットも一覧に出る。1つでも混ざっていたら次のコマンドは実行せず、自分のものの`id`だけを`az resource delete --ids <ID>`で消す
 - `AzureBackupRG_*`は、同じリージョンでバックアップするほかのVMと共有されることがある。リソースグループ自体は削除しない
 - `[]`と表示されたら、`--query`を外して同じコマンドを実行し、`source`の`id`がこの演習のVMのものがないかを確かめる。[公式ドキュメント](https://learn.microsoft.com/azure/backup/backup-azure-troubleshoot-vm-backup-fails-snapshot-timeout)には、名前の形式を`AzureBackupRG_<VM名>_<番号>`と書いている箇所もある。見つかったら、そのIDだけを`az resource delete --ids <ID>`で消す。なければ、消すものはない
 
