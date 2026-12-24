@@ -104,6 +104,10 @@ Standardパブリックロードバランサーの後ろにLinux VMを2台置く
 
 ## Bicepのハンズオン
 
+### VMの監視・アラート・復元([monitor-backup-bicep](monitor-backup-bicep/))
+
+Linux VMを1台、Log Analyticsワークスペース、データ収集ルール、アラートルール、Recovery ServicesコンテナーとともにBicepで作ります。CPUの高負荷、データの誤削除、VMの停止を順に起こし、アラートの発報を確かめてから、KQLでの調査、ファイルの回復、VMの復元を行います。理解度確認問題も付いています。手順・課金の目安・削除方法は[monitor-backup-bicep/README.md](monitor-backup-bicep/README.md)にあります。
+
 ### Private Endpointでストレージをプライベート接続する([private-endpoint-storage-bicep](private-endpoint-storage-bicep/))
 
 パブリックアクセスを閉じたStorage Accountに、VNetの中のVMからPrivate EndpointとPrivate DNS Zoneを使って接続する構成を、Bicepで作ります。Blobを読み書きできることを確かめたあと、DNSのリンクを外して接続できなくなることと、戻すと復旧することを見ます。手順・課金の目安・削除方法は[private-endpoint-storage-bicep/README.md](private-endpoint-storage-bicep/README.md)にあります。

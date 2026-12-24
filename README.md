@@ -23,6 +23,7 @@
 ### GitHub
 
 - [GH-900 GitHub Foundationsの配布資料](github/gh900/)
+- [GH-300のハンズオン](github/gh300/)
 - [GH-500・GH-200のデモの構成図とハンズオン](github/gh500/)
 
 ### セキュリティ
@@ -53,6 +54,7 @@
 | AWS | [Advanced Generative AI Development on AWS](aws/advanced-developing-genai/) | [bedrock-guardrails-cdk](aws/advanced-developing-genai/bedrock-guardrails-cdk/) | ハンズオン(CDK) | あり | **低額**(ガードレールの評価、モデル推論) |
 | AWS | [AWS初級コース](aws/aws-fundamentals/) | [Technical Essentials の追加課題](aws/aws-fundamentals/technical-essentials-handout/) | 配布資料(演習) | なし | 研修のラボの追加課題(ラボ本体の手順は研修ポータル) |
 | Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
+| Azure | [AZ-104](azure/az104/) | [monitor-backup-bicep](azure/az104/monitor-backup-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM、ディスク、Azure Backup)。バックアップデータは削除後も既定で 14 日間残る |
 | Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.025 USD の概算) |
 | Azure | [AZ-900](azure/az900/) | [AZ-900 のラボ](azure/az900/handout/) | 配布資料(演習) | なし | 研修環境向け。自分で作成した VM などは削除 |
 | Azure / Microsoft 365 | [MS-4018](azure/ms4018/) | [MS-4018 のラボ](azure/ms4018/handout/) | 配布資料(演習) | なし | 全手順の実施には Microsoft 365 Copilot ライセンスが必要 |
@@ -61,6 +63,7 @@
 | Azure / Microsoft Entra | [SC-300](azure/sc300/) | [oidc-federation-tf](azure/sc300/oidc-federation-tf/) | ハンズオン(Terraform) | あり | **無料**。使用後は削除 |
 | Azure | [AI-200](azure/ai200/) | [aca-keyvault-keda-tf](azure/ai200/aca-keyvault-keda-tf/) | ハンズオン(Terraform) | あり | **低額**(Container Apps、Log Analytics、Key Vault) |
 | GitHub | [GH-900](github/gh900/) | [GH-900 の演習](github/gh900/handout/) | 配布資料(演習) | なし | Codespaces は停止し、研修後に使わないものは削除 |
+| GitHub / AWS | [GH-300](github/gh300/) | [oidc-aws-deploy](github/gh300/oidc-aws-deploy/) | ハンズオン(Terraform、GitHub Actions) | あり | **低額**(S3 の保存とリクエスト)。サイトが公開されるため、使用後は AWS のリソースとリポジトリを削除 |
 | GitHub | [GH-500・GH-200](github/gh500/) | [ruleset-dependency-review-tf](github/gh500/ruleset-dependency-review-tf/) | ハンズオン(Terraform) | あり | **無料**(パブリックリポジトリ)。使用後はリポジトリとトークンを削除 |
 | セキュリティ | [セキュリティ研修](security/) | [web-sec-demo](security/web-sec-demo/) | デモ(Docker) | なし | **無料**(自分の PC で実行)。インターネットに公開しない |
 
