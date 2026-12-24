@@ -1,0 +1,47 @@
+# デプロイ用リポジトリの .github/workflows/deploy.yml にコピーして使う。
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # OIDCトークンの発行に必要
+  contents: read # actions/checkoutに必要
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # アクションは、差し替えられないようにコミットSHAで固定する
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      # トークン本体は出力しない。信頼ポリシーと照合されるsubとaudだけを表示する
+      - name: OIDCトークンのsubとaudを表示する
+        run: |
+          curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" |
+            jq -r '.value | split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson | "sub: \(.sub)\naud: \(.aud)"'
+
+      - name: OIDCでAWSに認証する
+        uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 900
+          retry-max-attempts: 3
+          mask-aws-account-id: true
+
+      - name: デプロイしたコミットを記録する
+        run: printf '{"commit":"%s"}\n' "$GITHUB_SHA" > site/version.json
+
+      - name: S3にデプロイする
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+        run: aws s3 sync site/ "s3://$S3_BUCKET/" --delete --cache-control no-cache
