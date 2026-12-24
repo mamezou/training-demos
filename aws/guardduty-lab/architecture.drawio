@@ -1,0 +1,83 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="guardduty-lab" name="guardduty-lab">
+    <mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="background" parent="1" style="fontFamily=IPAPGothic;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="698" width="1198" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#232F3E;" value="GuardDuty 脅威検出ハンズオン: 検出器、保護プラン、サンプル検出の流れ" vertex="1">
+          <mxGeometry height="34" width="1080" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="learner" parent="1" style="fontFamily=IPAPGothic;sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#242F3E;strokeColor=none;html=1;aspect=fixed;shape=mxgraph.aws4.user;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="38" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="learner-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=12;align=center;verticalAlign=top;fontColor=#232F3E;whiteSpace=wrap;labelBackgroundColor=#FFFFFF;" value="受講者&lt;br&gt;AWS CLI / コンソール" vertex="1">
+          <mxGeometry height="40" width="110" x="14" y="366" as="geometry" />
+        </mxCell>
+        <mxCell id="aws-cloud" parent="1" style="fontFamily=IPAPGothic;points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontSize=16;fontStyle=1;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fontColor=#232F3E;dashed=0;" value="AWS アカウント" vertex="1">
+          <mxGeometry height="560" width="990" x="160" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="region" parent="1" style="fontFamily=IPAPGothic;points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontSize=15;fontStyle=1;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;dashed=1;dashPattern=3 1;fontColor=#232F3E;" value="リージョン (スタックの作成先)" vertex="1">
+          <mxGeometry height="500" width="930" x="190" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="foundational" parent="1" style="fontFamily=IPAPGothic;rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F6F6;strokeColor=#00A4A6;fontSize=13;fontColor=#232F3E;align=center;verticalAlign=middle;" value="&lt;b&gt;基盤の検出データ&lt;/b&gt;&lt;br&gt;CloudTrail 管理イベント&lt;br&gt;VPC Flow Logs / DNS クエリログ" vertex="1">
+          <mxGeometry height="86" width="220" x="235" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-events" parent="1" style="fontFamily=IPAPGothic;rounded=1;whiteSpace=wrap;html=1;fillColor=#E9F6E8;strokeColor=#7AA116;fontSize=13;fontColor=#232F3E;align=center;verticalAlign=middle;" value="&lt;b&gt;S3 Protection&lt;/b&gt;&lt;br&gt;S3 データイベントを分析&lt;br&gt;S3_DATA_EVENTS = ENABLED" vertex="1">
+          <mxGeometry height="86" width="220" x="235" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2-activity" parent="1" style="fontFamily=IPAPGothic;rounded=1;whiteSpace=wrap;html=1;fillColor=#F4EAFB;strokeColor=#8C4FFF;fontSize=13;fontColor=#232F3E;align=center;verticalAlign=middle;" value="&lt;b&gt;EC2 / コンテナの不審な活動&lt;/b&gt;&lt;br&gt;この教材ではリソースを作らず&lt;br&gt;サンプル検出で表示を確認" vertex="1">
+          <mxGeometry height="86" width="220" x="235" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="detector" parent="1" style="fontFamily=IPAPGothic;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E6;strokeColor=#ED7100;strokeWidth=2;fontSize=14;fontColor=#232F3E;align=center;verticalAlign=middle;" value="&lt;b&gt;GuardDuty 検出器&lt;/b&gt;&lt;br&gt;Enable = true&lt;br&gt;&lt;font style=&quot;font-size: 12px&quot;&gt;CloudFormation テンプレートで作成&lt;/font&gt;" vertex="1">
+          <mxGeometry height="118" width="250" x="555" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="malware-scan" parent="1" style="fontFamily=IPAPGothic;rounded=1;whiteSpace=wrap;html=1;fillColor=#FCEBEB;strokeColor=#D13212;fontSize=13;fontColor=#232F3E;align=center;verticalAlign=middle;" value="&lt;b&gt;Malware Protection for EC2&lt;/b&gt;&lt;br&gt;EBS_MALWARE_PROTECTION = ENABLED&lt;br&gt;対象の検出が出たとき、EBS の&lt;br&gt;レプリカをエージェントレスでスキャン" vertex="1">
+          <mxGeometry height="105" width="270" x="530" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="findings" parent="1" style="fontFamily=IPAPGothic;rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF1FB;strokeColor=#147EBA;strokeWidth=2;fontSize=14;fontColor=#232F3E;align=center;verticalAlign=middle;" value="&lt;b&gt;Findings&lt;/b&gt;&lt;br&gt;コンソール / AWS CLI で検索&lt;br&gt;重要度・リソース・活動内容を確認&lt;br&gt;&lt;font style=&quot;font-size: 12px&quot;&gt;[SAMPLE] は実害のない練習データ&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="250" x="850" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-deploy" edge="1" parent="1" source="learner" target="detector" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#ED7100;exitX=0.5;exitY=0;entryX=0.2;entryY=0;" value="CloudFormation をデプロイ">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="165" />
+              <mxPoint x="605" y="165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-foundational-detector" edge="1" parent="1" source="foundational" target="detector" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#00A4A6;strokeWidth=1.8;fontSize=12;fontColor=#00A4A6;exitX=1;exitY=0.5;entryX=0;entryY=0.2;" value="イベント入力">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-s3-detector" edge="1" parent="1" source="s3-events" target="detector" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#7AA116;strokeWidth=1.8;fontSize=12;fontColor=#5B7511;exitX=1;exitY=0.5;entryX=0;entryY=0.65;" value="S3 データイベント">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-ec2-detector" edge="1" parent="1" source="ec2-activity" target="detector" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#8C4FFF;strokeWidth=1.8;fontSize=12;fontColor=#8C4FFF;exitX=1;exitY=0.5;entryX=0.2;entryY=1;" value="検出のきっかけ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-detector-findings" edge="1" parent="1" source="detector" target="findings" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#147EBA;strokeWidth=2.2;fontSize=12;fontStyle=1;fontColor=#147EBA;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="検出を生成・更新">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-detector-scan" edge="1" parent="1" source="detector" target="malware-scan" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#D13212;strokeWidth=1.8;fontSize=12;fontColor=#D13212;exitX=0.35;exitY=1;entryX=0.35;entryY=0;" value="条件を満たしたら開始">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-scan-findings" edge="1" parent="1" source="malware-scan" target="findings" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#D13212;strokeWidth=1.8;fontSize=12;fontColor=#D13212;exitX=1;exitY=0.35;entryX=0.45;entryY=1;" value="マルウェア検出時">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-learner-findings" edge="1" parent="1" source="learner" target="findings" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#414D5C;strokeWidth=1.5;fontSize=12;fontColor=#414D5C;exitX=0.5;exitY=1;entryX=0.5;entryY=1;dashed=1;" value="検索・内容確認">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="585" />
+              <mxPoint x="975" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=12;align=left;verticalAlign=middle;fontColor=#414D5C;whiteSpace=wrap;" value="注記: テンプレートが作るのは GuardDuty 検出器だけです。S3 バケット、EC2、EBS、マルウェアは作りません。" vertex="1">
+          <mxGeometry height="30" width="880" x="205" y="645" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
