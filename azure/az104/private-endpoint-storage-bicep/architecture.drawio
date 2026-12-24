@@ -1,0 +1,96 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="az104-private-endpoint-storage" name="Azure">
+    <mxGraphModel dx="1400" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="fontFamily=IPAPGothic;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="858" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="Private Endpoint と Private DNS Zone による Storage Account へのプライベート接続" vertex="1">
+          <mxGeometry height="34" width="1320" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="subscription" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0078D4;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=46;spacingTop=8;fontSize=16;fontStyle=1;fontColor=#0078D4;" value="サブスクリプション" vertex="1">
+          <mxGeometry height="750" width="1080" x="280" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="subscription-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/general/Subscriptions.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="292" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0078D4;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="リソースグループ rg-lab-az104-private-endpoint" vertex="1">
+          <mxGeometry height="685" width="1040" x="300" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/general/Resource_Groups.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="310" y="138" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="仮想ネットワーク vnet-&amp;lt;prefix&amp;gt;(10.10.0.0/16)" vertex="1">
+          <mxGeometry height="570" width="560" x="320" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Virtual_Networks.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="330" y="188" as="geometry" />
+        </mxCell>
+        <mxCell id="snet-client" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="サブネット snet-client(10.10.1.0/24)・NSG で受信を拒否" vertex="1">
+          <mxGeometry height="230" width="510" x="345" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="snet-client-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Subnet.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="355" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="snet-pe" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1;verticalAlign=top;align=right;spacingRight=12;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="サブネット snet-pe(10.10.2.0/24)" vertex="1">
+          <mxGeometry height="190" width="510" x="345" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="100" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="client-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="受講者&#xa;(Cloud Shell・手元の PC)" vertex="1">
+          <mxGeometry height="44" width="184" x="40" y="398" as="geometry" />
+        </mxCell>
+        <mxCell id="vm" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/compute/Virtual_Machine.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="420" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="&lt;b&gt;vm-client&lt;/b&gt;(Ubuntu 24.04)&lt;br&gt;マネージド ID で Blob を読み書き&lt;br&gt;パブリック IP は送信だけに使う" vertex="1">
+          <mxGeometry height="64" width="300" x="500" y="332" as="geometry" />
+        </mxCell>
+        <mxCell id="pe" parent="1" style="fontFamily=IPAPGothic;rounded=1;html=1;whiteSpace=wrap;fillColor=#E6F2FB;strokeColor=#0078D4;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;Private Endpoint&lt;/b&gt;&lt;br&gt;pe-&amp;lt;prefix&amp;gt;-blob&lt;br&gt;10.10.2.x(対象: blob)" vertex="1">
+          <mxGeometry height="80" width="300" x="372" y="592" as="geometry" />
+        </mxCell>
+        <mxCell id="dns" parent="1" style="fontFamily=IPAPGothic;rounded=1;html=1;whiteSpace=wrap;fillColor=#F3ECFB;strokeColor=#6B3FA0;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;Private DNS Zone&lt;/b&gt;&lt;br&gt;privatelink.blob.core.windows.net&lt;br&gt;A レコード: &amp;lt;アカウント名&amp;gt; → 10.10.2.x" vertex="1">
+          <mxGeometry height="120" width="300" x="1010" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/storage/Storage_Accounts.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="1128" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="storage-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="&lt;b&gt;Storage Account&lt;/b&gt;(コンテナー lab)&lt;br&gt;パブリックアクセス: 無効" vertex="1">
+          <mxGeometry height="44" width="280" x="1020" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client-vm" edge="1" parent="1" source="client" target="vm" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=1.5;dashed=1;dashPattern=7 5;fontSize=12;fontColor=#404040;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="① Run Command">
+          <mxGeometry x="-0.55" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-vm-dns" edge="1" parent="1" source="vm" target="dns" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#6B3FA0;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#6B3FA0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" value="② 名前解決">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="452" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-dns-vnet" edge="1" parent="1" source="dns" style="fontFamily=IPAPGothic;rounded=0;html=1;endArrow=oval;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#6B3FA0;strokeWidth=1.5;dashed=1;dashPattern=2 3;fontSize=12;fontColor=#6B3FA0;exitX=0;exitY=0.75;exitDx=0;exitDy=0;" value="VNet リンク">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-vm-pe" edge="1" parent="1" source="vm" target="pe" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.2667;entryY=0;entryDx=0;entryDy=0;" value="③ HTTPS 443">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pe-storage" edge="1" parent="1" source="pe" target="storage" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="④ Private Link">
+          <mxGeometry x="0.4" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client-storage" edge="1" parent="1" source="client-label" target="storage-label" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=cross;endFill=0;endSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#C50F1F;strokeWidth=2;dashed=1;dashPattern=7 5;fontSize=12;fontStyle=1;fontColor=#C50F1F;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="⑤ パブリックエンドポイント経由は 403">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="132" y="785" />
+              <mxPoint x="1160" y="785" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

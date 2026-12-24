@@ -102,6 +102,12 @@ Recovery Servicesコンテナーを作成し、Azureのファイル共有と仮�
 
 Standardパブリックロードバランサーの後ろにLinux VMを2台置く構成を、Terraformで作ります。`curl`で2台に負荷分散されることを確かめたあと、NSGに拒否規則を追加して遮断と復旧を見て、VMを1台止めてもヘルスプローブが切り離して応答が続くことを確かめます。手順・課金の目安・削除方法は[lb-nsg-vm-tf/README.md](lb-nsg-vm-tf/README.md)にあります。
 
+## Bicepのハンズオン
+
+### Private Endpointでストレージをプライベート接続する([private-endpoint-storage-bicep](private-endpoint-storage-bicep/))
+
+パブリックアクセスを閉じたStorage Accountに、VNetの中のVMからPrivate EndpointとPrivate DNS Zoneを使って接続する構成を、Bicepで作ります。Blobを読み書きできることを確かめたあと、DNSのリンクを外して接続できなくなることと、戻すと復旧することを見ます。手順・課金の目安・削除方法は[private-endpoint-storage-bicep/README.md](private-endpoint-storage-bicep/README.md)にあります。
+
 ## 自分で試した後の削除
 
 自分のサブスクリプションで試した場合は、作成したリソースグループごと削除します。Recovery Servicesコンテナーでバックアップを有効にした場合は、先にコンテナーの[バックアップ項目]でバックアップを停止してバックアップデータを削除し、ストレージアカウントの登録を解除します。ファイル共有のバックアップはストレージアカウントに削除ロックを付けるため、ロックが残っているとリソースグループを削除できません。削除したバックアップデータは14日間論理削除の状態で残り、その間はコンテナーを削除できません。

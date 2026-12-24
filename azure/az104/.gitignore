@@ -9,3 +9,7 @@ override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
+
+# private-endpoint-storage-bicep の手順で作る SSH 鍵
+lab_ssh_key
+lab_ssh_key.pub

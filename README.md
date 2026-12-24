@@ -14,7 +14,7 @@
 
 ### Azure
 
-- [AZ-104のデモの構成図](azure/az104/)
+- [AZ-104のデモの構成図とハンズオン](azure/az104/)
 - [AZ-900 Azure Fundamentalsの配布資料](azure/az900/)
 - [MS-4018の配布資料](azure/ms4018/)
 - [SC-300のデモの構成図とハンズオン](azure/sc300/)
@@ -53,6 +53,7 @@
 | AWS | [Advanced Generative AI Development on AWS](aws/advanced-developing-genai/) | [bedrock-guardrails-cdk](aws/advanced-developing-genai/bedrock-guardrails-cdk/) | ハンズオン(CDK) | あり | **低額**(ガードレールの評価、モデル推論) |
 | AWS | [AWS初級コース](aws/aws-fundamentals/) | [Technical Essentials の追加課題](aws/aws-fundamentals/technical-essentials-handout/) | 配布資料(演習) | なし | 研修のラボの追加課題(ラボ本体の手順は研修ポータル) |
 | Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
+| Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.025 USD の概算) |
 | Azure | [AZ-900](azure/az900/) | [AZ-900 のラボ](azure/az900/handout/) | 配布資料(演習) | なし | 研修環境向け。自分で作成した VM などは削除 |
 | Azure / Microsoft 365 | [MS-4018](azure/ms4018/) | [MS-4018 のラボ](azure/ms4018/handout/) | 配布資料(演習) | なし | 全手順の実施には Microsoft 365 Copilot ライセンスが必要 |
 | Azure / Microsoft Entra | [SC-300](azure/sc300/) | [au-access-package-tf](azure/sc300/au-access-package-tf/) | ハンズオン(Terraform) | あり | **無料**(Entra ID P2 または試用版が必要)。使用後は削除 |
