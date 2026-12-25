@@ -66,6 +66,17 @@ jobs:
           find aws/architecting-on-aws/scalable-website-cfn \( -name '*.yaml' -o -name '*.yml' \) -print0 |
             xargs -0 cfn-lint --ignore-checks W1011 W2501 --
 
+      # 上のディレクトリ以外のテンプレートは、警告も失敗にする。追加したハンズオンも自動で検査される。
+      # 除外が要るときは、テンプレートの Metadata に理由を付けて書く。
+      - name: そのほかのテンプレートを検査する
+        run: |
+          mapfile -t templates < <(
+            grep -rl --include='*.yaml' --include='*.yml' --exclude-dir=scalable-website-cfn \
+              '^AWSTemplateFormatVersion' aws | sort
+          )
+          printf '%s\n' "${templates[@]}"
+          cfn-lint -- "${templates[@]}"
+
   python-scripts:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -22,6 +22,10 @@ Developing Generative AI Applications on AWSのデモの構成図と、自分の
 
 ![Tool Useの構成図](diagrams/d05-tool-use.png)
 
+### Bedrock AgentsとLambdaによる社内問い合わせエージェント(モジュール9・10、bedrock-agents-inventory-cfn)
+
+Bedrock Agentsが、アクショングループのOpenAPIスキーマをもとにLambdaを呼び、DynamoDBの備品の在庫照会と申請の登録を行います。デモ05でアプリが行うツールの実行の繰り返しを、エージェントに任せる構成です。簡略図は[bedrock-agents-inventory-cfnのREADME](bedrock-agents-inventory-cfn/README.md)で見られます。詳しい図は[architecture.drawio](bedrock-agents-inventory-cfn/architecture.drawio)をダウンロードし、[diagrams.net](https://app.diagrams.net/)などで開いてください。
+
 ### デモ06・Agent動作の可視化(モジュール10)
 
 旅行プランナーのエージェントについて、モデルの判断とツールの呼び出しをステップごとに表示します。構成はデモ05と同じで、Converse APIとアプリ内のツールを往復します。図は[デモ05の構成図](diagrams/d05-tool-use.png)を見てください。
@@ -43,4 +47,5 @@ Developing Generative AI Applications on AWSのデモの構成図と、自分の
 | モジュール | ハンズオン / リポジトリ | 内容 |
 |---|---|---|
 | 5 | [bedrock-kb-rag-cdk](bedrock-kb-rag-cdk/) | CDK(TypeScript)でAmazon S3 VectorsをベクトルストアにしたBedrock Knowledge Basesを作り、`.metadata.json`による検索フィルタと`Retrieve`・`RetrieveAndGenerate`の引用(citations)を確かめます。 |
+| 9・10 | [bedrock-agents-inventory-cfn](bedrock-agents-inventory-cfn/) | CloudFormationでBedrock Agents、Lambda、DynamoDBを作り、備品の在庫照会と申請の登録を行うエージェントの動作をトレースで確かめます。Bedrock Agentsの利用実績がないアカウントでは、Lambdaのローカル実行だけを試せます。 |
 | 9・10 | [agentcore-cdk-steps](https://github.com/mamezou/agentcore-cdk-steps) | AgentCore RuntimeとReactのフロントエンドを、CDKで段階的にデプロイします。ブランチごとに、基本構成からTool Use、Code Interpreter、Memory、Browserへ進みます。 |

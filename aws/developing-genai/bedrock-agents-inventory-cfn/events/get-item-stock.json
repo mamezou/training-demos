@@ -1,0 +1,14 @@
+{
+  "messageVersion": "1.0",
+  "agent": {"name": "inquiry-agent-lab-agent", "id": "LOCALAGENT", "alias": "LOCALALIAS", "version": "1"},
+  "inputText": "MON-27の在庫を教えてください",
+  "sessionId": "local-session",
+  "actionGroup": "InventoryActions",
+  "apiPath": "/items/{itemId}",
+  "httpMethod": "GET",
+  "parameters": [
+    {"name": "itemId", "type": "string", "value": "MON-27"}
+  ],
+  "sessionAttributes": {},
+  "promptSessionAttributes": {}
+}

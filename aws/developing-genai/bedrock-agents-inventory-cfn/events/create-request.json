@@ -1,0 +1,24 @@
+{
+  "messageVersion": "1.0",
+  "agent": {"name": "inquiry-agent-lab-agent", "id": "LOCALAGENT", "alias": "LOCALALIAS", "version": "1"},
+  "inputText": "はい、その内容で申請してください",
+  "sessionId": "local-session",
+  "actionGroup": "InventoryActions",
+  "apiPath": "/requests",
+  "httpMethod": "POST",
+  "parameters": [],
+  "requestBody": {
+    "content": {
+      "application/json": {
+        "properties": [
+          {"name": "itemId", "type": "string", "value": "MON-27"},
+          {"name": "quantity", "type": "integer", "value": "2"},
+          {"name": "requesterId", "type": "string", "value": "E1234"},
+          {"name": "reason", "type": "string", "value": "新任メンバーの席の準備"}
+        ]
+      }
+    }
+  },
+  "sessionAttributes": {},
+  "promptSessionAttributes": {}
+}
