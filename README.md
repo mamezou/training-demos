@@ -44,6 +44,7 @@
 
 | クラウド / 分野 | コース | ハンズオン | 種別 | 構成図 | 課金・削除の注意 |
 | --- | --- | --- | --- | --- | --- |
+| AWS | 自習用・監査ログ | [cloudtrail-s3-logging-lab](aws/cloudtrail-s3-logging-lab/) | ハンズオン(CloudFormation) | [あり](aws/cloudtrail-s3-logging-lab/architecture.drawio) | **低額**(S3、KMS、管理イベント追加コピー)。全バージョン削除・KMS 削除待機を確認 |
 | AWS | [Architecting on AWS](aws/architecting-on-aws/) | [scalable-website-cfn](aws/architecting-on-aws/scalable-website-cfn/) | ハンズオン(CloudFormation) | あり | **要削除**(EC2、RDS など) |
 | AWS | [Architecting on AWS](aws/architecting-on-aws/) | [multi-template-stack](aws/architecting-on-aws/scalable-website-cfn/multi-template-stack/) | ハンズオン(CloudFormation) | なし | **要削除**(NAT ゲートウェイ、ALB、EC2、RDS、EFS) |
 | AWS | [Architecting on AWS](aws/architecting-on-aws/) | [fargate-wordpress-cdk](aws/architecting-on-aws/fargate-wordpress-cdk/) | ハンズオン(CDK) | あり | **要削除**(NAT ゲートウェイ、ALB、RDS、Fargate など) |

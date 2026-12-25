@@ -1,0 +1,21 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="cloudtrail-s3-lab" name="CloudTrail S3 Logging">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1100" pageHeight="640">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="CloudTrail と S3 への監査ログ記録" style="text;html=0;fontFamily=Noto Sans CJK JP;fontSize=24;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="35" y="20" width="1000" height="50" as="geometry"/></mxCell>
+        <mxCell id="boundary" value="検証用 AWS アカウント / 単一リージョン" style="rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacing=18;fontFamily=Noto Sans CJK JP;fontSize=16;fillColor=#f8fafc;strokeColor=#64748b;" vertex="1" parent="1"><mxGeometry x="30" y="85" width="1030" height="470" as="geometry"/></mxCell>
+        <mxCell id="user" value="受講者 / AWS CLI&#xa;AddTags / GetTrail&#xa;管理 API 操作" style="rounded=1;whiteSpace=wrap;html=0;fontFamily=Noto Sans CJK JP;fontSize=16;fillColor=#dbeafe;strokeColor=#2563eb;" vertex="1" parent="1"><mxGeometry x="60" y="180" width="220" height="130" as="geometry"/></mxCell>
+        <mxCell id="trail" value="AWS CloudTrail&#xa;管理イベント: 読み取り / 書き込み&#xa;ログファイル検証: 有効&#xa;KMS イベント除外" style="rounded=1;whiteSpace=wrap;html=0;fontFamily=Noto Sans CJK JP;fontSize=15;fillColor=#ede9fe;strokeColor=#7c3aed;" vertex="1" parent="1"><mxGeometry x="370" y="170" width="280" height="150" as="geometry"/></mxCell>
+        <mxCell id="bucket" value="Amazon S3 / LogBucket&#xa;SSE-KMS / バージョニング&#xa;パブリックアクセスブロック&#xa;TLS 必須 / SourceArn 制限" style="rounded=1;whiteSpace=wrap;html=0;fontFamily=Noto Sans CJK JP;fontSize=15;fillColor=#dcfce7;strokeColor=#16a34a;" vertex="1" parent="1"><mxGeometry x="740" y="170" width="280" height="150" as="geometry"/></mxCell>
+        <mxCell id="kms" value="AWS KMS / LogKey&#xa;カスタマーマネージドキー&#xa;自動ローテーション / SourceArn 制限" style="rounded=1;whiteSpace=wrap;html=0;fontFamily=Noto Sans CJK JP;fontSize=14;fillColor=#fef3c7;strokeColor=#d97706;" vertex="1" parent="1"><mxGeometry x="400" y="400" width="310" height="100" as="geometry"/></mxCell>
+        <mxCell id="lifecycle" value="ライフサイクル&#xa;現行: 30 日 / 非現行: 7 日&#xa;終了時は全バージョンを削除" style="text;html=0;whiteSpace=wrap;fontFamily=Noto Sans CJK JP;fontSize=14;" vertex="1" parent="1"><mxGeometry x="750" y="410" width="270" height="85" as="geometry"/></mxCell>
+        <mxCell id="api" value="操作を記録" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;fontFamily=Noto Sans CJK JP;fontSize=13;labelBackgroundColor=#ffffff;" edge="1" source="user" target="trail" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="delivery" value="暗号化ログ&#xa;+ ダイジェスト" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;fontFamily=Noto Sans CJK JP;fontSize=13;labelBackgroundColor=#ffffff;" edge="1" source="trail" target="bucket" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="key" value="GenerateDataKey" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;dashed=1;fontSize=13;labelBackgroundColor=#ffffff;" edge="1" source="trail" target="kms" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="note" value="S3 データイベント / Insights / Lake は対象外。ログ閲覧には S3 読み取りと KMS 復号権限が必要。" style="text;html=0;whiteSpace=wrap;fontFamily=Noto Sans CJK JP;fontSize=14;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="570" width="1000" height="45" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
