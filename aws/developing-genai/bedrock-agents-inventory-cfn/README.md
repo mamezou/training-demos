@@ -24,7 +24,7 @@
 flowchart LR
   user["利用者の端末<br>invoke_agent.py"]
   subgraph region["東京リージョン ap-northeast-1"]
-    model["Amazon Nova 2 Lite<br>推論プロファイル"]
+    model["Claude Haiku 4.5<br>推論プロファイル"]
     agent["Bedrock Agents<br>アクショングループ InventoryActions"]
     fn["AWS Lambda"]
     items[("DynamoDB<br>在庫のテーブル")]
@@ -50,7 +50,7 @@ AWSのアイコンを使った詳しい図は[architecture.drawio](architecture.
 
 | 要素 | 内容 |
 |---|---|
-| エージェント | モデルは、既定でAmazon Nova 2 Lite(推論プロファイル`jp.amazon.nova-2-lite-v1:0`)。推論は東京か大阪で行われる |
+| エージェント | モデルは、既定でClaude Haiku 4.5(推論プロファイル`jp.anthropic.claude-haiku-4-5-20251001-v1:0`)。[モデルカード](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html)で、Bedrock Agentsへの対応が「Yes」になっている。推論は東京か大阪で行われる |
 | アクショングループ | `InventoryActions`。[openapi.yaml](openapi.yaml)の3つのoperationを持つ |
 | Lambda | [lambda/app.py](lambda/app.py)。Python 3.13で動く |
 | DynamoDB | 在庫と申請の2つのテーブル。オンデマンドキャパシティ |
@@ -81,12 +81,26 @@ Bedrock Agentsは、呼ぶAPIを`httpMethod`と`apiPath`でLambdaに伝えます
 ## 前提
 
 - Bedrock Agentsの利用実績があるAWSアカウントと、管理者権限でログインできるAWS CLIのプロファイル(手順2までなら不要)
+- Claude Haiku 4.5を使えるAWSアカウント(手順2までなら不要)。初めて使うアカウントでは、手順4の前に「[モデルの初回利用](#モデルの初回利用)」を済ませる
 - AWS CLI v2。`aws login`を使うときは2.32.0以上
 - Python 3.11以上
 - Git
 - macOS、Linux、WSLのいずれかのターミナル(bashかzsh)
 
-Bedrock Agentsとモデルの組み合わせは、執筆時に実環境では確かめていません。既定のモデルでエージェントが動かないときは、「[うまくいかないとき](#うまくいかないとき)」の6を見てモデルを替えてください。
+このハンズオンは、執筆時に実環境では動かしていません。既定のモデルは、公式のモデルカードの対応状況で選びました。エージェントが動かないときは、「[うまくいかないとき](#うまくいかないとき)」の6を見てください。
+
+### モデルの初回利用
+
+Anthropicのモデルのうち、Claude Haiku 4.5を含むClaude Opus 4.7より前のものは、初めて使う前にユースケースのフォームの提出が要ります。提出は、アカウントごとか、組織の管理アカウントで1回です。詳しくは[公式ドキュメント](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html)を見てください。
+
+1. 管理者権限でAmazon Bedrockのコンソールを開き、リージョンを東京にする
+2. [モデルカタログ]でClaude Haiku 4.5を選び、プレイグラウンドで開く
+3. ユースケースのフォームが出たら、用途とWebサイトのURLを入力して提出する
+4. プレイグラウンドで短い文を1回送り、応答が返ることを確かめる(少額の推論の料金がかかる)
+
+4は省かないでください。Claude Haiku 4.5は、アカウントで最初に呼んだときにAWS Marketplaceの利用登録が行われます。この登録には`aws-marketplace:Subscribe`などの権限が要りますが、エージェント実行ロールには付けていません。登録が終わった後は、この権限がなくてもモデルを呼べます。
+
+フォームを提出できないときは、「[うまくいかないとき](#うまくいかないとき)」の6の方法で、申請の要らないAmazon Nova 2 Liteに替えられます。
 
 ## 手順
 
@@ -317,7 +331,7 @@ aws cloudformation describe-stack-events --stack-name "$STACK_NAME" \
 3. **スタックが`ROLLBACK_COMPLETE`で、`deploy`をやり直せない**: 最初の作成に失敗したスタックは更新できない。`aws cloudformation delete-stack --stack-name "$STACK_NAME"`で消してからやり直す
 4. **エージェントの呼び出しが`DependencyFailedException`になるか、Lambdaを呼べないと出る**: Lambdaのログを見る。ログがなければ、Lambdaが呼ばれていない。`aws lambda get-policy --function-name "$STACK_NAME-actions"`で、`AWS:SourceArn`のエージェントIDが`$AGENT_ID`と同じかを見る。ログがあれば、エラーかタイムアウトを直す
 5. **在庫がない、備品が登録されていないと答える**: `aws dynamodb scan --table-name "$STACK_NAME-items" --select COUNT`の`Count`が`5`になるかを見る。`0`なら手順5を行う。このコマンドか手順5が`ResourceNotFoundException`になるときは、テーブル名かリージョンが違う。`echo "$STACK_NAME $AWS_REGION"`が、デプロイしたスタック名と`ap-northeast-1`になるかを見て、違えば`export`し直す
-6. **`invoke_agent.py`がモデルの`accessDeniedException`や`validationException`で止まる**: `aws bedrock list-inference-profiles --query "inferenceProfileSummaries[?starts_with(inferenceProfileId,'jp.')].[inferenceProfileId,status]" --output table`で使える推論プロファイルを調べ、次のように両方のIDを替えてデプロイする。Anthropicのモデルでは、Amazon Bedrockのコンソールのモデルカタログで初回利用のフォームを先に送る。デプロイの後は7も行う
+6. **`invoke_agent.py`がモデルの`accessDeniedException`や`validationException`で止まる**: `aws bedrock list-inference-profiles --query "inferenceProfileSummaries[?starts_with(inferenceProfileId,'jp.')].[inferenceProfileId,status]" --output table`で推論プロファイルが使えるかを見る。`accessDeniedException`のときは、「[モデルの初回利用](#モデルの初回利用)」が済んでいるかを確かめる。フォームの提出や最初の呼び出しの直後は、使えるまで時間がかかることがあるので、15分ほど待ってからやり直す。フォームを提出できないときは、次のように両方のIDを替えてデプロイし、7も行う。Amazon Nova 2 Liteは、[モデルカード](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html)でBedrock Agentsへの対応が「No」なので、APIの選択や引数を誤ったり、途中で止まったりすることがある
 
    ```bash
    aws cloudformation deploy \
@@ -325,8 +339,8 @@ aws cloudformation describe-stack-events --stack-name "$STACK_NAME" \
      --stack-name "$STACK_NAME" \
      --capabilities CAPABILITY_NAMED_IAM \
      --parameter-overrides \
-       InferenceProfileId=jp.anthropic.claude-haiku-4-5-20251001-v1:0 \
-       FoundationModelId=anthropic.claude-haiku-4-5-20251001-v1:0
+       InferenceProfileId=jp.amazon.nova-2-lite-v1:0 \
+       FoundationModelId=amazon.nova-2-lite-v1:0
    ```
 
 7. **指示文、スキーマ、モデルを変えたのに動作が変わらない**: エイリアス`live`は、作った時点の版を指し続ける。変更後の動作は、`export AGENT_ALIAS_ID=TSTALIASID`で下書き(DRAFT)を呼んで試す。`live`に反映するには、コンソールでエイリアスを編集し、新しい版を作って関連付ける。Lambdaのコードの変更は、手順4の`package`と`deploy`だけで反映される
@@ -345,6 +359,16 @@ aws cloudformation describe-stack-events --stack-name "$STACK_NAME" \
 | CloudWatch Logs | 取り込みと保存の量 | [Amazon CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) |
 | S3 | コードのZIPの保存量とリクエスト数 | [Amazon S3](https://aws.amazon.com/s3/pricing/) |
 
+モデルの推論の単価は次のとおりです。東京リージョンから`jp.`の推論プロファイルを使うときの、100万トークンあたりの標準の料金です(2026年12月にAWSの価格表で確認。税別)。
+
+| モデル | 入力 | 出力 |
+|---|---|---|
+| Claude Haiku 4.5(既定) | 1.10 USD | 5.50 USD |
+| Amazon Nova 2 Lite | 0.396 USD | 3.311 USD |
+
+たとえば、1回の質問でモデルを3回呼び、合計で入力6,000トークン、出力500トークンを使うと仮定すると、Claude Haiku 4.5では約0.009 USDです。実際の量は、質問と会話の長さで変わります。
+
+- Claude Haiku 4.5はAWS Marketplaceを通じて請求される。請求書とCost Explorerでは、Amazon Bedrockではなくモデルの提供元の名前で出る
 - 起動しているだけで時間ごとに課金されるリソースはない。使わない間に続くのは、保存の料金だけ
 - 1回の質問で、モデルを何度も呼ぶ。`[モデル]`の行の数が呼び出しの回数で、トークン数の合計に単価を掛けると、質問1回の推論の料金を見積もれる
 - 会話が長くなるほど、履歴の分だけ入力トークンが増える
@@ -433,7 +457,7 @@ pip install -r scripts/requirements.txt
 python3 -m unittest discover -s scripts -p 'test_bedrock_agents_lab.py' -v
 ```
 
-スキーマとLambdaの対応、サンプルイベントの応答、IAMの範囲、削除手順の網羅、構成図とリンクを調べます。`openapi.yaml`を変えたときは、`template.yaml`の`Payload`も同じ内容にしてください。違いがあるとテストが失敗します。
+スキーマとLambdaの対応、サンプルイベントの応答、IAMの範囲、モデルのIDの組み合わせ、削除手順の網羅、構成図とリンクを調べます。`openapi.yaml`を変えたときは、`template.yaml`の`Payload`も同じ内容にしてください。違いがあるとテストが失敗します。
 
 ## 改善の候補
 

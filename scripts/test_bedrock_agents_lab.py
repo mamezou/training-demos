@@ -51,6 +51,15 @@ def statements(role):
     ]
 
 
+def model_choices():
+    """選べるモデルの (推論プロファイルの ID, モデルの ID)。既定値と、README の切り替えのコマンドの値。"""
+    names = ("InferenceProfileId", "FoundationModelId")
+    default = tuple(TEMPLATE["Parameters"][name]["Default"] for name in names)
+    readme = read(LAB / "README.md")
+    values = [re.findall(rf"^\s+{name}=(\S+)", readme, re.M) for name in names]
+    return [default, *zip(*values, strict=True)]
+
+
 def as_list(value):
     return value if isinstance(value, list) else [value]
 
@@ -265,6 +274,46 @@ class TemplateTest(unittest.TestCase):
                     r":inference-profile/\$\{InferenceProfileId\}$|::foundation-model/\$\{FoundationModelId\}$",
                 )
             self.assertTrue(all(a.startswith("bedrock:") for a in as_list(statement["Action"])))
+
+    def test_default_model(self):
+        # モデルカードで Bedrock Agents への対応が Yes のモデル
+        self.assertEqual(model_choices()[0], (
+            "jp.anthropic.claude-haiku-4-5-20251001-v1:0", "anthropic.claude-haiku-4-5-20251001-v1:0",
+        ))
+
+    def test_agent_role_covers_every_model_choice(self):
+        """どのモデルを選んでも、推論プロファイルと、東京と大阪のモデルを過不足なく許可するか。"""
+        choices = model_choices()
+        self.assertEqual({model.split(".")[0] for _, model in choices}, {"anthropic", "amazon"})
+        by_sid = {statement["Sid"]: statement for statement in statements("AgentRole")}
+        for profile, model in choices:
+            with self.subTest(profile):
+                self.assertRegex(profile, TEMPLATE["Parameters"]["InferenceProfileId"]["AllowedPattern"])
+                self.assertEqual(profile, f"jp.{model}")
+
+                def render(value):
+                    for name, actual in {
+                        "AWS::Partition": "aws", "AWS::Region": "ap-northeast-1", "AWS::AccountId": "ACCOUNT",
+                        "InferenceProfileId": profile, "FoundationModelId": model,
+                    }.items():
+                        value = value.replace(f"${{{name}}}", actual)
+                    return value
+
+                def resources(sid):
+                    return {render(item["!Sub"]) for item in as_list(by_sid[sid]["Resource"])}
+
+                profile_arn = f"arn:aws:bedrock:ap-northeast-1:ACCOUNT:inference-profile/{profile}"
+                model_arns = {
+                    f"arn:aws:bedrock:{region}::foundation-model/{model}"
+                    for region in ("ap-northeast-1", "ap-northeast-3")
+                }
+                self.assertEqual(resources("UseInferenceProfile"), {profile_arn})
+                self.assertEqual(resources("InvokeModelThroughProfile"), model_arns)
+                self.assertEqual(resources("ReadModelInformation"), model_arns)
+                condition = by_sid["InvokeModelThroughProfile"]["Condition"]["StringEquals"]
+                self.assertEqual(render(condition["bedrock:InferenceProfileArn"]["!Sub"]), profile_arn)
+                foundation_model = RESOURCES["InquiryAgent"]["Properties"]["FoundationModel"]
+                self.assertEqual(render(foundation_model["!Sub"]), profile_arn)
 
     def test_only_this_agent_can_invoke_the_function(self):
         permissions = [r for r in RESOURCES.values() if r["Type"] == "AWS::Lambda::Permission"]

@@ -4,14 +4,14 @@ Description: Internal inquiry agent with Amazon Bedrock Agents, Lambda and Dynam
 Parameters:
   InferenceProfileId:
     Type: String
-    Default: jp.amazon.nova-2-lite-v1:0
+    Default: jp.anthropic.claude-haiku-4-5-20251001-v1:0
     AllowedPattern: ^jp\..+$
     ConstraintDescription: Specify a Japan (jp.) inference profile ID.
     Description: Inference profile used by the agent. Requests are routed to Tokyo or Osaka.
   FoundationModelId:
     Type: String
-    Default: amazon.nova-2-lite-v1:0
-    Description: Foundation model ID behind the inference profile (without the jp. prefix).
+    Default: anthropic.claude-haiku-4-5-20251001-v1:0
+    Description: Foundation model ID behind the inference profile (without the jp. prefix). Change it together with InferenceProfileId.
 
 Resources:
   # ---- データ ----
@@ -171,6 +171,11 @@ Resources:
 
   InquiryAgent:
     Type: AWS::Bedrock::Agent
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - W3697 # Bedrock Agents Classic はメンテナンスモード。利用実績のあるアカウント向けの教材として、承知のうえで使う
     Properties:
       AgentName: !Sub ${AWS::StackName}-agent
       Description: Answers stock inquiries and registers equipment requests
@@ -380,6 +385,11 @@ Resources:
   # エイリアスを作ると、その時点のエージェントが番号付きの版として固定される
   InquiryAgentAlias:
     Type: AWS::Bedrock::AgentAlias
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - W3697 # Bedrock Agents Classic はメンテナンスモード。利用実績のあるアカウント向けの教材として、承知のうえで使う
     Properties:
       AgentId: !GetAtt InquiryAgent.AgentId
       AgentAliasName: live
