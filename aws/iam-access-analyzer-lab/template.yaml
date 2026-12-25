@@ -1,0 +1,144 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  IAM Access Analyzer hands-on lab. Contains intentionally weak settings.
+  Use only in a sandbox account and delete the stack after the lab.
+
+Parameters:
+  ExternalShare:
+    Type: String
+    Default: enabled
+    AllowedValues: [enabled, disabled]
+    Description: "enabled = attach the bucket policy that shares objects outside the account (weak). disabled = remove it (fixed)."
+  PolicyMode:
+    Type: String
+    Default: broad
+    AllowedValues: [broad, least]
+    Description: "broad = s3:* and iam:PassRole on all resources (weak). least = read-only access to the lab bucket (fixed)."
+  CreateExternalAnalyzer:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: "Set to false if the account already has an ACCOUNT type analyzer in this Region (limit: 1)."
+  CreateUnusedAccessAnalyzer:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: "PAID. Charged per IAM role and user in the whole account per month. Optional step only."
+
+Conditions:
+  IsShared: !Equals [!Ref ExternalShare, enabled]
+  IsBroad: !Equals [!Ref PolicyMode, broad]
+  HasExternalAnalyzer: !Equals [!Ref CreateExternalAnalyzer, "true"]
+  HasUnusedAccessAnalyzer: !Equals [!Ref CreateUnusedAccessAnalyzer, "true"]
+
+Resources:
+  # 外部共有を検出するアナライザー(無料)。信頼ゾーンはこの AWS アカウント
+  ExternalAccessAnalyzer:
+    Type: AWS::AccessAnalyzer::Analyzer
+    Condition: HasExternalAnalyzer
+    Properties:
+      AnalyzerName: !Sub "${AWS::StackName}-external"
+      Type: ACCOUNT
+
+  # 未使用アクセスを検出するアナライザー(有料)。既定では作らない
+  UnusedAccessAnalyzer:
+    Type: AWS::AccessAnalyzer::Analyzer
+    Condition: HasUnusedAccessAnalyzer
+    Properties:
+      AnalyzerName: !Sub "${AWS::StackName}-unused"
+      Type: ACCOUNT_UNUSED_ACCESS
+      AnalyzerConfiguration:
+        UnusedAccessConfiguration:
+          UnusedAccessAge: 1
+
+  SharedBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # 【わざと弱くした設定】アカウントの外からの読み取りを許可する。
+  # 203.0.113.0/24 は文書用に予約された範囲(RFC 5737)で、実際の送信元にはならない。
+  # 範囲を固定しているので S3 は「公開」とみなさず、ブロックパブリックアクセスでは止まらない。
+  SharedBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: IsShared
+    Properties:
+      Bucket: !Ref SharedBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ExternalPartnerRead
+            Effect: Allow
+            Principal:
+              AWS: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${SharedBucket.Arn}/*"
+            Condition:
+              IpAddress:
+                aws:SourceIp: 203.0.113.0/24
+
+  # インスタンスプロファイルを作らないので、このロールの権限が実際に使われることはない
+  AppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: IAM Access Analyzer lab role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: lab-app-access
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement: !If
+              - IsBroad
+              # 【わざと弱くした設定】すべてのバケットの全操作と、任意のロールの受け渡し
+              - - Sid: AllS3
+                  Effect: Allow
+                  Action: "s3:*"
+                  Resource: "*"
+                - Sid: PassAnyRole
+                  Effect: Allow
+                  Action: iam:PassRole
+                  Resource: "*"
+              # 修正後: ラボのバケットの読み取りだけ
+              - - Sid: ListLabBucket
+                  Effect: Allow
+                  Action: s3:ListBucket
+                  Resource: !GetAtt SharedBucket.Arn
+                - Sid: ReadLabObjects
+                  Effect: Allow
+                  Action: s3:GetObject
+                  Resource: !Sub "${SharedBucket.Arn}/*"
+
+  # 権限を持たないユーザー。アクセスキーは手順の中で作る(スタックでは管理しない)
+  LabUser:
+    Type: AWS::IAM::User
+
+Outputs:
+  BucketName:
+    Value: !Ref SharedBucket
+  BucketArn:
+    Value: !GetAtt SharedBucket.Arn
+  RoleName:
+    Value: !Ref AppRole
+  RoleArn:
+    Value: !GetAtt AppRole.Arn
+  UserName:
+    Value: !Ref LabUser
+  ExternalAnalyzerArn:
+    Condition: HasExternalAnalyzer
+    Value: !Ref ExternalAccessAnalyzer
+  UnusedAnalyzerArn:
+    Condition: HasUnusedAccessAnalyzer
+    Value: !Ref UnusedAccessAnalyzer

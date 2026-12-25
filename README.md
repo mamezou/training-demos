@@ -11,6 +11,7 @@
 - [Developing Generative AI Applications on AWSのデモの構成図とハンズオン](aws/developing-genai/)
 - [Advanced Generative AI Development on AWSのデモの構成図とハンズオン](aws/advanced-developing-genai/)
 - [AWS初級コース(Cloud Practitioner Essentials・Technical Essentials)のデモの構成図と配布資料](aws/aws-fundamentals/)
+- [IAM Access Analyzerで外部共有と権限過剰を検出するハンズオン(コース共通)](aws/iam-access-analyzer-lab/)
 
 ### Azure
 
@@ -53,6 +54,7 @@
 | AWS | [Developing Generative AI Applications on AWS](aws/developing-genai/) | [bedrock-kb-rag-cdk](aws/developing-genai/bedrock-kb-rag-cdk/) | ハンズオン(CDK) | あり | **低額**(保存、検索、モデル呼び出し) |
 | AWS | [Advanced Generative AI Development on AWS](aws/advanced-developing-genai/) | [bedrock-guardrails-cdk](aws/advanced-developing-genai/bedrock-guardrails-cdk/) | ハンズオン(CDK) | あり | **低額**(ガードレールの評価、モデル推論) |
 | AWS | [AWS初級コース](aws/aws-fundamentals/) | [Technical Essentials の追加課題](aws/aws-fundamentals/technical-essentials-handout/) | 配布資料(演習) | なし | 研修のラボの追加課題(ラボ本体の手順は研修ポータル) |
+| AWS | コース共通 | [iam-access-analyzer-lab](aws/iam-access-analyzer-lab/) | ハンズオン(CloudFormation) | あり | **低額**(S3 の保存とリクエスト)。任意の手順の未使用アクセスアナライザーは、アカウント内のロールとユーザーの数に応じて課金されるため**要削除** |
 | Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
 | Azure | [AZ-104](azure/az104/) | [monitor-backup-bicep](azure/az104/monitor-backup-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM、ディスク、Azure Backup)。バックアップデータは削除後も既定で 14 日間残る |
 | Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.030 USD の概算) |
