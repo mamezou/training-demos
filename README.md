@@ -11,11 +11,14 @@
 - [Developing Generative AI Applications on AWSのデモの構成図とハンズオン](aws/developing-genai/)
 - [Advanced Generative AI Development on AWSのデモの構成図とハンズオン](aws/advanced-developing-genai/)
 - [AWS初級コース(Cloud Practitioner Essentials・Technical Essentials)のデモの構成図と配布資料](aws/aws-fundamentals/)
+- [GuardDutyの有効化と検出結果の読み方を学ぶハンズオン(サービス別教材)](aws/guardduty-lab/)
+- [IAM Access Analyzerで外部共有と権限過剰を検出するハンズオン(サービス別教材)](aws/iam-access-analyzer-lab/)
+- [CloudTrailの監査ログをS3へ暗号化して保存するハンズオン(サービス別教材)](aws/cloudtrail-s3-logging-lab/)
 
 ### Azure
 
 - [AZ-104のデモの構成図とハンズオン](azure/az104/)
-- [AZ-900 Azure Fundamentalsの配布資料](azure/az900/)
+- [AZ-900 Azure Fundamentalsの配布資料とハンズオン](azure/az900/)
 - [MS-4018の配布資料](azure/ms4018/)
 - [SC-300のデモの構成図とハンズオン](azure/sc300/)
 - [AI-200のデモの構成図とハンズオン](azure/ai200/)
@@ -54,10 +57,14 @@
 | AWS | [Developing Generative AI Applications on AWS](aws/developing-genai/) | [bedrock-agents-inventory-cfn](aws/developing-genai/bedrock-agents-inventory-cfn/) | ハンズオン(CloudFormation) | あり(README に簡略図。詳しい図は `.drawio` のみで、[diagrams.net](https://app.diagrams.net/) などで開く) | **低額**(モデル推論、Lambda、DynamoDB など)。Bedrock Agents の利用実績がないアカウントではローカル実行のみ |
 | AWS | [Advanced Generative AI Development on AWS](aws/advanced-developing-genai/) | [bedrock-guardrails-cdk](aws/advanced-developing-genai/bedrock-guardrails-cdk/) | ハンズオン(CDK) | あり | **低額**(ガードレールの評価、モデル推論) |
 | AWS | [AWS初級コース](aws/aws-fundamentals/) | [Technical Essentials の追加課題](aws/aws-fundamentals/technical-essentials-handout/) | 配布資料(演習) | なし | 研修のラボの追加課題(ラボ本体の手順は研修ポータル) |
+| AWS / セキュリティ | サービス別教材 | [guardduty-lab](aws/guardduty-lab/) | ハンズオン(CloudFormation) | あり(SVG) | **低額**(GuardDutyの分析量。無料試用中は教材操作が0円の見込み)。使用後はスタック削除と検出器の残存確認 |
+| AWS / セキュリティ | サービス別教材 | [iam-access-analyzer-lab](aws/iam-access-analyzer-lab/) | ハンズオン(CloudFormation) | あり | **低額**(S3 の保存とリクエスト)。任意の手順の未使用アクセスアナライザーは、アカウント内のロールとユーザーの数に応じて、作成時と毎月 1 日に課金されるため**要削除** |
+| AWS / セキュリティ | サービス別教材 | [cloudtrail-s3-logging-lab](aws/cloudtrail-s3-logging-lab/) | ハンズオン(CloudFormation) | あり(SVG) | **低額**(KMS キー、S3 の保存とリクエスト。ほかに証跡があると管理イベントの追加コピーも課金)。使用後はバケットの全バージョンとスタックを削除し、KMS キーの削除待機を確認 |
 | Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
 | Azure | [AZ-104](azure/az104/) | [monitor-backup-bicep](azure/az104/monitor-backup-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM、ディスク、Azure Backup)。バックアップデータは削除後も既定で 14 日間残る |
 | Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.030 USD の概算) |
 | Azure | [AZ-900](azure/az900/) | [AZ-900 のラボ](azure/az900/handout/) | 配布資料(演習) | なし | 研修環境向け。自分で作成した VM などは削除 |
+| Azure | [AZ-900](azure/az900/) | [policy-governance-bicep](azure/az900/policy-governance-bicep/) | ハンズオン(Bicep) | あり | **低額**(空の Storage 2 個。操作量のみごく少額)。ロック解除後にリソースグループとポリシー定義を削除 |
 | Azure / Microsoft 365 | [MS-4018](azure/ms4018/) | [MS-4018 のラボ](azure/ms4018/handout/) | 配布資料(演習) | なし | 全手順の実施には Microsoft 365 Copilot ライセンスが必要 |
 | Azure / Microsoft Entra | [SC-300](azure/sc300/) | [au-access-package-tf](azure/sc300/au-access-package-tf/) | ハンズオン(Terraform) | あり | **無料**(Entra ID P2 または試用版が必要)。使用後は削除 |
 | Azure / Microsoft Entra | [SC-300](azure/sc300/) | [ca-auth-strength-tf](azure/sc300/ca-auth-strength-tf/) | ハンズオン(Terraform) | あり | **無料**(Entra ID P1・P2 または試用版が必要)。使用後は削除 |
