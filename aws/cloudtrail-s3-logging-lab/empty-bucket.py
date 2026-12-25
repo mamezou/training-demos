@@ -3,13 +3,17 @@
 import argparse
 import json
 import subprocess
+import sys
 
 
 def aws(profile, region, *args):
     result = subprocess.run(
         ['aws', '--profile', profile, '--region', region, '--output', 'json',
-         '--no-cli-pager', *args], check=True, capture_output=True, text=True,
+         '--no-cli-pager', *args], capture_output=True, text=True,
     )
+    if result.returncode:
+        print(result.stderr.strip(), file=sys.stderr)
+        raise RuntimeError(f"aws {' '.join(args[:2])} failed (exit code {result.returncode})")
     return json.loads(result.stdout) if result.stdout.strip() else {}
 
 
@@ -53,7 +57,12 @@ def main():
     call = lambda *parts: aws(args.profile, args.region, *parts)
     owner = call('sts', 'get-caller-identity')['Account']
     stack = call('cloudformation', 'describe-stacks', '--stack-name', args.stack_name)['Stacks'][0]
-    outputs = {item['OutputKey']: item['OutputValue'] for item in stack['Outputs']}
+    outputs = {item['OutputKey']: item['OutputValue'] for item in stack.get('Outputs') or []}
+    missing = [key for key in ('BucketName', 'TrailArn') if not outputs.get(key)]
+    if missing:
+        raise RuntimeError(
+            f"Stack {args.stack_name} ({stack.get('StackStatus', 'unknown status')}) has no output "
+            f"{', '.join(missing)}; nothing was deleted. See the failed-stack cleanup in README.md")
     if outputs['BucketName'] != args.confirm_bucket:
         raise RuntimeError('Confirmation does not match stack BucketName')
     status = call('cloudtrail', 'get-trail-status', '--name', outputs['TrailArn'])
@@ -64,4 +73,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except RuntimeError as error:
+        sys.exit(f'Error: {error}')

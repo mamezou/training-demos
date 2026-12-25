@@ -119,7 +119,7 @@ Resources:
       KMSKeyId: !GetAtt LogKey.Arn
       IsLogging: true
       IsMultiRegionTrail: false
-      IncludeGlobalServiceEvents: true
+      IncludeGlobalServiceEvents: false
       EnableLogFileValidation: true
       EventSelectors:
         - IncludeManagementEvents: true
