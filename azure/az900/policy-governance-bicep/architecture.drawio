@@ -14,7 +14,7 @@
           <mxGeometry x="190" y="80" width="950" height="760" as="geometry" />
         </mxCell>
         <mxCell id="definition" parent="1" value="&lt;b&gt;カスタムポリシー定義&lt;/b&gt;&lt;br&gt;az900-required-tags-audit&lt;br&gt;条件: environment / owner / costCenter のいずれかが無い&lt;br&gt;効果: Audit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f2ff;strokeColor=#0078d4;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#1f1f1f;" vertex="1">
-          <mxGeometry x="230" y="130" width="360" height="92" as="geometry" />
+          <mxGeometry x="230" y="142" width="360" height="92" as="geometry" />
         </mxCell>
         <mxCell id="rg" parent="1" value="リソースグループ rg-&amp;lt;prefix&amp;gt;" style="rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1f1f1f;" vertex="1">
           <mxGeometry x="230" y="260" width="870" height="540" as="geometry" />
@@ -41,15 +41,15 @@
           <mxGeometry x="30" y="320" width="140" height="78" as="geometry" />
         </mxCell>
         <mxCell id="compliance" parent="1" value="&lt;b&gt;コンプライアンス確認&lt;/b&gt;&lt;br&gt;az policy state list&lt;br&gt;ポータル: ポリシー &amp;gt; コンプライアンス&lt;br&gt;NonCompliant → タグ修復 → Compliant" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f2ff;strokeColor=#0078d4;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#1f1f1f;" vertex="1">
-          <mxGeometry x="640" y="130" width="360" height="92" as="geometry" />
+          <mxGeometry x="640" y="142" width="360" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="edge-definition-assignment" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#0078d4;strokeWidth=2;" edge="1" source="definition" target="assignment">
+        <mxCell id="edge-definition-assignment" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#0078d4;strokeWidth=2;exitX=0.75;exitY=1;entryX=0.7419;entryY=0;" edge="1" source="definition" target="assignment">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-assignment-good" parent="1" value="① 監査" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#107c10;strokeWidth=2;fontSize=11;fontColor=#107c10;" edge="1" source="assignment" target="good">
+        <mxCell id="edge-assignment-good" parent="1" value="① 監査" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#107c10;strokeWidth=2;fontSize=11;fontColor=#107c10;exitX=0.5;exitY=1;entryX=0.4697;entryY=0;" edge="1" source="assignment" target="good">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-assignment-bad" parent="1" value="① 監査" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#a80000;strokeWidth=2;fontSize=11;fontColor=#a80000;" edge="1" source="assignment" target="bad">
+        <mxCell id="edge-assignment-bad" parent="1" value="① 監査" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#a80000;strokeWidth=2;fontSize=11;fontColor=#a80000;exitX=1;exitY=0.7;entryX=0.5;entryY=0;" edge="1" source="assignment" target="bad">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="edge-lock-good" parent="1" value="② 削除を止める" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeColor=#666666;strokeWidth=1.5;fontSize=11;fontColor=#666666;" edge="1" source="salock" target="good">
@@ -64,13 +64,21 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-learner-assignment" parent="1" value="③ 確認・修復" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#0078d4;strokeWidth=2;fontSize=11;fontColor=#0078d4;" edge="1" source="learner" target="assignment">
+        <mxCell id="edge-assignment-compliance" parent="1" value="評価結果" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#0078d4;strokeWidth=2;fontSize=11;fontColor=#0078d4;exitX=1;exitY=0.25;entryX=0.5;entryY=1;" edge="1" source="assignment" target="compliance">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-learner-scope" parent="1" value="④ 最後にロック解除と削除" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#0078d4;strokeWidth=2;fontSize=11;fontColor=#0078d4;" edge="1" source="learner" target="rgscope">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="edge-learner-compliance" parent="1" value="③ 状態確認・タグ修正" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#0078d4;strokeWidth=2;fontSize=11;fontColor=#0078d4;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" source="learner" target="compliance">
+          <mxGeometry x="0.2" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="105" y="680" />
+              <mxPoint x="100" y="120" />
+              <mxPoint x="820" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-learner-scope" parent="1" value="④ 最後にロック解除と削除" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#0078d4;strokeWidth=2;fontSize=11;fontColor=#0078d4;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" source="learner" target="rgscope">
+          <mxGeometry x="0.43" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="100" y="680" />
               <mxPoint x="420" y="680" />
               <mxPoint x="420" y="735" />
             </Array>

@@ -202,6 +202,11 @@ class PolicyGovernanceLabTest(unittest.TestCase):
         self.assertNotIn("GOOD_SA=$(out", section)
         self.assertNotIn("SCOPE=$(out", section)
 
+    def test_leftover_assignment_search_includes_child_scopes(self) -> None:
+        section = self.readme[self.readme.index("### 7. ポリシー定義の削除が失敗する"):]
+        command = between(section, "az policy assignment list", "```")
+        self.assertIn("--disable-scope-strict-match", command)
+
     def test_diagram_contains_resources_and_connected_edges(self) -> None:
         ids = [cell.get("id") for cell in self.cells]
         self.assertEqual(len(ids), len(set(ids)))
@@ -212,6 +217,9 @@ class PolicyGovernanceLabTest(unittest.TestCase):
                     self.assertIn(cell.get("source"), ids)
                     self.assertIn(cell.get("target"), ids)
                 edges[(cell.get("source"), cell.get("target"))] = html.unescape(cell.get("value", ""))
+        self.assertIn(("assignment", "compliance"), edges)
+        self.assertIn(("learner", "compliance"), edges)
+        self.assertIn("③ 状態確認・タグ修正", edges[("learner", "compliance")])
         self.assertIn(("rglock", "rgscope"), edges)
         self.assertIn(("learner", "rgscope"), edges)
         self.assertIn("② 削除を止める", edges[("rglock", "rgscope")])
@@ -232,6 +240,8 @@ class PolicyGovernanceLabTest(unittest.TestCase):
         mermaid = match[1]
         self.assertIn("rglock -.->|② 削除を止める| rgscope", mermaid)
         self.assertIn("learner -->|④ 最後にロック解除と削除| rgscope", mermaid)
+        self.assertIn("assignment -->|評価結果| compliance", mermaid)
+        self.assertIn("learner -->|③ 状態確認・タグ修正| compliance", mermaid)
         lines = mermaid.splitlines()
         self.assertNotIn("  rglock -.->|② 削除を止める| rg", lines)
         self.assertNotIn("  learner -->|④ 最後にロック解除と削除| rg", lines)

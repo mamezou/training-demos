@@ -29,6 +29,7 @@ flowchart TB
   learner["受講者<br/>Azure CLI / ポータル"]
   subgraph sub["サブスクリプション"]
     definition["カスタムポリシー定義<br/>az900-required-tags-audit"]
+    compliance["コンプライアンス確認<br/>NonCompliant → タグ修復 → Compliant"]
     subgraph rg["リソースグループ rg-&lt;prefix&gt;"]
       rgscope["削除対象スコープ<br/>リソースグループ rg-&lt;prefix&gt;<br/>とその中のリソース"]
       assignment["ポリシー割り当て<br/>az900tag-audit"]
@@ -43,7 +44,8 @@ flowchart TB
   assignment -->|① 監査| bad
   salock -.->|② 削除を止める| good
   rglock -.->|② 削除を止める| rgscope
-  learner -->|③ 状態確認・タグ修正| assignment
+  assignment -->|評価結果| compliance
+  learner -->|③ 状態確認・タグ修正| compliance
   learner -->|④ 最後にロック解除と削除| rgscope
 ```
 
@@ -594,10 +596,11 @@ az storage account show -g "$RG" -n "$BAD_SA" --query tags -o jsonc
 
 ### 7. ポリシー定義の削除が失敗する
 
-割り当てが残っていると、定義は削除できません。次で残っている割り当てを探します。
+割り当てが残っていると、定義は削除できません。次で残っている割り当てを探します。オプションを付けないと、サブスクリプションに直接付いた割り当てだけが表示されます。この演習の割り当てはリソースグループに付くため、`--disable-scope-strict-match`を付けて配下のスコープも含めます。
 
 ```bash
 az policy assignment list \
+  --disable-scope-strict-match \
   --query "[?contains(policyDefinitionId, 'az900-required-tags-audit')].{name:name,scope:scope}" -o table
 ```
 
