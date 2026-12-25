@@ -15,7 +15,7 @@
 ### Azure
 
 - [AZ-104のデモの構成図とハンズオン](azure/az104/)
-- [AZ-900 Azure Fundamentalsの配布資料](azure/az900/)
+- [AZ-900 Azure Fundamentalsの配布資料とハンズオン](azure/az900/)
 - [MS-4018の配布資料](azure/ms4018/)
 - [SC-300のデモの構成図とハンズオン](azure/sc300/)
 - [AI-200のデモの構成図とハンズオン](azure/ai200/)
@@ -58,6 +58,7 @@
 | Azure | [AZ-104](azure/az104/) | [monitor-backup-bicep](azure/az104/monitor-backup-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM、ディスク、Azure Backup)。バックアップデータは削除後も既定で 14 日間残る |
 | Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.030 USD の概算) |
 | Azure | [AZ-900](azure/az900/) | [AZ-900 のラボ](azure/az900/handout/) | 配布資料(演習) | なし | 研修環境向け。自分で作成した VM などは削除 |
+| Azure | [AZ-900](azure/az900/) | [policy-governance-bicep](azure/az900/policy-governance-bicep/) | ハンズオン(Bicep) | あり | **低額**(空の Storage 2 個。操作量のみごく少額)。ロック解除後にリソースグループとポリシー定義を削除 |
 | Azure / Microsoft 365 | [MS-4018](azure/ms4018/) | [MS-4018 のラボ](azure/ms4018/handout/) | 配布資料(演習) | なし | 全手順の実施には Microsoft 365 Copilot ライセンスが必要 |
 | Azure / Microsoft Entra | [SC-300](azure/sc300/) | [au-access-package-tf](azure/sc300/au-access-package-tf/) | ハンズオン(Terraform) | あり | **無料**(Entra ID P2 または試用版が必要)。使用後は削除 |
 | Azure / Microsoft Entra | [SC-300](azure/sc300/) | [ca-auth-strength-tf](azure/sc300/ca-auth-strength-tf/) | ハンズオン(Terraform) | あり | **無料**(Entra ID P1・P2 または試用版が必要)。使用後は削除 |
