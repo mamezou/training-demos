@@ -48,9 +48,9 @@ flowchart LR
 | IAMのロール、ユーザー、ポリシーシミュレーター、認証情報レポート | 無料 |
 | CloudFormation(このテンプレートで使うリソース) | 無料 |
 | S3 | 数十バイトのファイル1個と数回のリクエスト。通常は1円未満 |
-| 未使用アクセスアナライザー(**手順8だけ**) | 分析するIAMロールとユーザー1つにつき月0.20 USD。**ラボで作ったものだけでなく、アカウント内のロールとユーザーが対象** |
+| 未使用アクセスアナライザー(**手順8だけ**) | 分析するIAMロールとユーザー1つにつき月0.20 USD。**ラボで作ったものだけでなく、アカウント内のロールとユーザーが対象**。**日割りはなく、作成時に1か月分、その後は毎月1日に1か月分が課金される** |
 
-手順7までなら、ほぼ無料です。手順8は、ロールとユーザーが合わせて100あるアカウントなら月20 USDになります。実行する前に、手順8の方法で見積もってください。
+手順7までなら、ほぼ無料です。手順8は、ロールとユーザーが合わせて100あるアカウントなら、作成した時点で20 USDかかります。すぐに削除しても20 USDのままで、翌月1日まで残すと合計40 USDになります。実行する前に、手順8の方法で見積もってください。
 
 ## 前提
 
@@ -315,17 +315,43 @@ aws iam list-access-keys --user-name "$LAB_USER" --query "length(AccessKeyMetada
 
 手順7の確認を継続的に自動で行うのが、未使用アクセスアナライザーです。使われていないロール、アクセスキー、パスワード、権限を検出します。結果が出るまで1日以上かかるので、翌日も続けられる場合だけ実行してください。
 
-**アカウント内のロールとユーザーの数に応じて課金されます。** 先に数を調べ、合計に0.20 USDを掛けて1か月分を見積もります。
+**アカウント内のロールとユーザーの数に応じて課金されます。** 課金のされ方は次のとおりです([料金](https://aws.amazon.com/iam/access-analyzer/pricing/)、[費用の監視と最適化](https://aws.amazon.com/blogs/security/monitoring-and-optimizing-the-cost-of-the-unused-access-analyzer-in-iam-access-analyzer/))。
+
+- **日割り計算はありません。** 作成時に1か月分が課金され、その後は毎月1日に1か月分が課金されます。
+- **作成直後に削除しても、1か月分かかります。** 削除してから作り直すと、もう一度課金されます。
+- **月をまたいで残すと、2か月分かかります。** 結果が出るまで1日以上かかるので、月末には始めないでください。
+
+#### 費用を見積もる
+
+ロールとユーザーの数を調べ、合計に0.20 USDを掛けて1か月分を見積もります。
 
 ```bash
 aws iam list-roles --query "length(Roles)" --output json
 aws iam list-users --query "length(Users)" --output json
-aws accessanalyzer list-analyzers --type ACCOUNT_UNUSED_ACCESS --query "analyzers[].name" --output text
 ```
 
-最後のコマンドで名前が表示されたら、すでにアナライザーがあります。このタイプも1つしか作れないので、新しく作らず、既存のものの検出結果をコンソールで見てください。AWSが[期間限定の無料のアナライザー](https://aws.amazon.com/about-aws/whats-new/2026/12/iam-extends-no-cost-analyzer/)を作っている場合もあります。
+#### 全リージョンで既存のアナライザーを確かめる
 
-金額に納得できる場合だけ、作成します。
+IAMのロールとユーザーは全リージョン共通なので、未使用アクセスアナライザーは、どこか1つのリージョンにあれば十分です。一方、作成数の上限は「1つのアカウントの**1リージョンにつき**、種類ごとに1つ」です。ほかのリージョンに既存のものがあっても作成は成功し、**同じロールとユーザーに二重に課金されるおそれがあります。** 今のリージョンだけでなく、有効なすべてのリージョンを調べます。
+
+```bash
+for REGION in $(aws ec2 describe-regions --query "Regions[].RegionName" --output text); do
+  if NAMES="$(aws accessanalyzer list-analyzers --region "$REGION" --type ACCOUNT_UNUSED_ACCESS \
+    --query "analyzers[].name" --output text)"; then
+    echo "$REGION ${NAMES:-なし}"
+  else
+    echo "$REGION 確認失敗"
+  fi
+done
+```
+
+すべての行が`なし`のときだけ、次へ進みます。何も表示されないときや、`確認失敗`の行があるときは、判定できていません。認証と権限を見直してやり直してください。
+
+どこかのリージョンに名前が表示されたら、新しく作らず、そのリージョンのコンソールで既存のものの検出結果を見てください。AWSが[期間限定の無料のアナライザー](https://aws.amazon.com/about-aws/whats-new/2026/12/iam-extends-no-cost-analyzer/)を作っている場合もあります。
+
+#### 作成して結果を見る
+
+金額に納得できる場合だけ、作成します。**実行した時点で1か月分が課金されます。**
 
 ```bash
 aws cloudformation deploy --stack-name "$STACK" --template-file template.yaml \
@@ -342,7 +368,7 @@ aws accessanalyzer list-findings-v2 --analyzer-arn "$(output UnusedAnalyzerArn)"
 
 未使用とみなす日数を最短の1日にしているので、ラボのロールは`UnusedIAMRole`として検出される見込みです。手順7で削除したアクセスキーは表示されません。実際の運用では、90日などの長い日数にします。
 
-見終わったら、[削除](#削除)まで行うか、すぐにこのアナライザーだけを消します。
+見終わったら、次の月の1日になる前に、[削除](#削除)まで行うか、このアナライザーだけを消します。
 
 ```bash
 aws cloudformation deploy --stack-name "$STACK" --template-file template.yaml \
@@ -356,7 +382,7 @@ aws cloudformation deploy --stack-name "$STACK" --template-file template.yaml \
 
 | 症状 | 原因と対処 |
 |---|---|
-| アナライザーの作成が、上限の超過や重複のエラーで失敗する | 同じ種類のアナライザーがすでにある。[削除](#削除)の手順でスタックを消し、手順2の判定からやり直す |
+| アナライザーの作成が、上限の超過や重複のエラーで失敗する | 同じリージョンに、同じ種類のアナライザーがすでにある。[削除](#削除)の手順でスタックを消し、手順2の判定からやり直す |
 | スタックが`ROLLBACK_COMPLETE`になり、`deploy`をやり直せない | 作成に失敗したスタックは更新できない。`aws cloudformation describe-stack-events --stack-name "$STACK"`で原因を確かめ、スタックを削除してから作り直す |
 | `InsufficientCapabilities`と表示される | `--capabilities CAPABILITY_IAM`が抜けている |
 | `iam:CreateServiceLinkedRole`で`AccessDenied`になる | Access Analyzerを初めて使うアカウントでは、サービスにリンクされたロールが作られる。管理者相当の権限で実行する |
@@ -383,7 +409,7 @@ aws cloudformation deploy --stack-name "$STACK" --template-file template.yaml \
 
 ## 削除
 
-使い終わったら、必ず削除してください。特に手順8のアナライザーは、残すと毎月課金されます。
+使い終わったら、必ず削除してください。特に手順8のアナライザーは、残すと毎月1日に1か月分が課金されます。
 
 ### 1. 対象を確かめる
 

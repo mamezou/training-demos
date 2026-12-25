@@ -76,6 +76,16 @@ class IamAccessAnalyzerLabTest(unittest.TestCase):
         self.assertEqual(types, {"ACCOUNT": "HasExternalAnalyzer",
                                  "ACCOUNT_UNUSED_ACCESS": "HasUnusedAccessAnalyzer"})
 
+    def test_paid_step_warns_and_checks_all_regions_before_creation(self):
+        step = self.readme.split("### 8. ", 1)[1].split("\n## ", 1)[0]
+        order = [step.index(text) for text in (
+            "日割り計算はありません",
+            "aws ec2 describe-regions",
+            '--region "$REGION" --type ACCOUNT_UNUSED_ACCESS',
+            "CreateUnusedAccessAnalyzer=true",
+        )]
+        self.assertEqual(order, sorted(order))
+
     def test_external_share_is_limited_to_documentation_range(self):
         policy = self.resources["SharedBucketPolicy"]
         self.assertEqual(policy["Condition"], "IsShared")
