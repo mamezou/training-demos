@@ -1,0 +1,64 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="iam-access-analyzer-lab" name="Page-1">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="798" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="IAM Access Analyzerで外部共有と権限過剰を検出する" vertex="1">
+          <mxGeometry height="34" width="1300" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-outside" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#404040;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=16;fontStyle=1;fontColor=#1F1F1F;" value="アカウントの外" vertex="1">
+          <mxGeometry height="600" width="240" x="40" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-aws" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#404040;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=16;fontStyle=1;fontColor=#1F1F1F;" value="AWSアカウント（外部アクセスアナライザーの信頼ゾーン）" vertex="1">
+          <mxGeometry height="600" width="920" x="440" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="box-external" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="外部のアクセス元&#xa;203.0.113.0/24&#xa;（文書用のIPアドレス）" vertex="1">
+          <mxGeometry height="90" width="180" x="70" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="box-learner" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="受講者&#xa;AWS CLI" vertex="1">
+          <mxGeometry height="90" width="180" x="70" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="box-s3" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#7AA116;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="S3 バケット SharedBucket&#xa;バケットポリシーで外部に共有" vertex="1">
+          <mxGeometry height="90" width="240" x="520" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="box-role" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="IAM ロール AppRole&#xa;s3:* と iam:PassRole を&#xa;すべてのリソースに許可" vertex="1">
+          <mxGeometry height="90" width="240" x="520" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="box-user" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="IAM ユーザー LabUser&#xa;未使用のアクセスキー" vertex="1">
+          <mxGeometry height="90" width="240" x="520" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="box-external-analyzer" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="IAM Access Analyzer&#xa;外部アクセスアナライザー（無料）" vertex="1">
+          <mxGeometry height="90" width="260" x="1060" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="box-policy-check" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="IAM Access Analyzer のポリシー検証&#xa;IAM ポリシーシミュレーター（無料）" vertex="1">
+          <mxGeometry height="90" width="260" x="1060" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="box-last-used" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="IAM の最終使用日時&#xa;認証情報レポート（無料）" vertex="1">
+          <mxGeometry height="90" width="260" x="1060" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-share" edge="1" parent="1" source="box-external" target="box-s3" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#C62828;strokeWidth=2;endArrow=block;endFill=1;fontColor=#C62828;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="s3:GetObject を許可">
+          <mxGeometry x="-0.19" y="14" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-detect-share" edge="1" parent="1" source="box-external-analyzer" target="box-s3" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="① 外部共有を検出">
+          <mxGeometry y="-14" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-check-policy" edge="1" parent="1" source="box-policy-check" target="box-role" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="② 権限過剰を検出">
+          <mxGeometry y="-14" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-check-key" edge="1" parent="1" source="box-last-used" target="box-user" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="③ 未使用のキーを確認">
+          <mxGeometry y="-14" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-deploy" edge="1" parent="1" source="box-learner" target="frame-aws" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=block;endFill=1;fontColor=#404040;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5833;entryDx=0;entryDy=0;" value="CloudFormation で&#xa;作成・修正">
+          <mxGeometry y="22" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#AAAAAA;strokeWidth=1;verticalAlign=middle;align=left;spacingLeft=10;fontSize=12;fontColor=#1F1F1F;" value="赤の線: わざと作る外部共有　／　青の線: 検出と確認　／　破線: スタックの作成と修正　／　任意の手順で使う未使用アクセスアナライザー（有料）は図に含めない" vertex="1">
+          <mxGeometry height="50" width="1320" x="40" y="710" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
