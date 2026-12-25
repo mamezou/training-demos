@@ -1,0 +1,9 @@
+{
+  "inquiry-agent-lab-items": [
+    {"PutRequest": {"Item": {"itemId": {"S": "PC-14"}, "name": {"S": "ノートPC 14インチ"}, "category": {"S": "PC"}, "stock": {"N": "5"}, "location": {"S": "本社3階 備品庫A"}}}},
+    {"PutRequest": {"Item": {"itemId": {"S": "MON-27"}, "name": {"S": "モニター 27インチ"}, "category": {"S": "ディスプレイ"}, "stock": {"N": "8"}, "location": {"S": "本社3階 備品庫A"}}}},
+    {"PutRequest": {"Item": {"itemId": {"S": "KBD-JP"}, "name": {"S": "キーボード 日本語配列"}, "category": {"S": "周辺機器"}, "stock": {"N": "20"}, "location": {"S": "本社3階 備品庫B"}}}},
+    {"PutRequest": {"Item": {"itemId": {"S": "CAM-01"}, "name": {"S": "Webカメラ"}, "category": {"S": "周辺機器"}, "stock": {"N": "3"}, "location": {"S": "本社3階 備品庫B"}}}},
+    {"PutRequest": {"Item": {"itemId": {"S": "HST-01"}, "name": {"S": "ヘッドセット"}, "category": {"S": "周辺機器"}, "stock": {"N": "0"}, "location": {"S": "本社3階 備品庫B"}}}}
+  ]
+}

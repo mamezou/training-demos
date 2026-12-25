@@ -1,0 +1,12 @@
+{
+  "messageVersion": "1.0",
+  "agent": {"name": "inquiry-agent-lab-agent", "id": "LOCALAGENT", "alias": "LOCALALIAS", "version": "1"},
+  "inputText": "備品の一覧を見せてください",
+  "sessionId": "local-session",
+  "actionGroup": "InventoryActions",
+  "apiPath": "/items",
+  "httpMethod": "GET",
+  "parameters": [],
+  "sessionAttributes": {},
+  "promptSessionAttributes": {}
+}

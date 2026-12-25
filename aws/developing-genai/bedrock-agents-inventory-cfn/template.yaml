@@ -1,0 +1,405 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Internal inquiry agent with Amazon Bedrock Agents, Lambda and DynamoDB (hands-on)
+
+Parameters:
+  InferenceProfileId:
+    Type: String
+    Default: jp.amazon.nova-2-lite-v1:0
+    AllowedPattern: ^jp\..+$
+    ConstraintDescription: Specify a Japan (jp.) inference profile ID.
+    Description: Inference profile used by the agent. Requests are routed to Tokyo or Osaka.
+  FoundationModelId:
+    Type: String
+    Default: amazon.nova-2-lite-v1:0
+    Description: Foundation model ID behind the inference profile (without the jp. prefix).
+
+Resources:
+  # ---- データ ----
+  ItemsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Sub ${AWS::StackName}-items
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: itemId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: itemId
+          KeyType: HASH
+
+  RequestsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Sub ${AWS::StackName}-requests
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: requestId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: requestId
+          KeyType: HASH
+
+  # ---- アクショングループの Lambda ----
+  # 保持期間を決め、スタックと一緒に消えるように、ロググループもテンプレートで作る
+  ActionLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-actions
+      RetentionInDays: 7
+
+  ActionFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: inventory-access
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadItems
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Scan
+                Resource: !GetAtt ItemsTable.Arn
+              - Sid: RegisterRequests
+                Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt RequestsTable.Arn
+              # logs:CreateLogGroup を許可しないので、削除後にロググループが自動で作り直されない
+              - Sid: WriteLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ActionLogGroup.Arn
+
+  ActionFunction:
+    Type: AWS::Lambda::Function
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - W3002 # Code のローカルパスは aws cloudformation package で S3 の場所に置き換える
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-actions
+      Runtime: python3.13
+      Architectures:
+        - arm64
+      Handler: app.handler
+      Code: lambda/
+      Role: !GetAtt ActionFunctionRole.Arn
+      Timeout: 10
+      MemorySize: 256
+      LoggingConfig:
+        LogGroup: !Ref ActionLogGroup
+      Environment:
+        Variables:
+          ITEMS_TABLE: !Ref ItemsTable
+          REQUESTS_TABLE: !Ref RequestsTable
+
+  # Lambda のリソースベースポリシー。このテンプレートのエージェントからの呼び出しだけを許可する
+  ActionFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt ActionFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: bedrock.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !GetAtt InquiryAgent.AgentArn
+
+  # ---- エージェント ----
+  AgentRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub AmazonBedrockExecutionRoleForAgents_${AWS::StackName}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: bedrock.amazonaws.com
+            Action: sts:AssumeRole
+            # エージェントの ID は作成後に決まるので、ここではアカウントとリージョンで絞る
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+              ArnLike:
+                aws:SourceArn: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:agent/*
+      Policies:
+        - PolicyName: invoke-model
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: UseInferenceProfile
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                  - bedrock:GetInferenceProfile
+                Resource: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${InferenceProfileId}
+              # 振り分け先の東京と大阪のモデル。推論プロファイルを経由する呼び出しだけを許可する
+              - Sid: InvokeModelThroughProfile
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource:
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-1::foundation-model/${FoundationModelId}
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-3::foundation-model/${FoundationModelId}
+                Condition:
+                  StringEquals:
+                    bedrock:InferenceProfileArn: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${InferenceProfileId}
+              - Sid: ReadModelInformation
+                Effect: Allow
+                Action: bedrock:GetFoundationModel
+                Resource:
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-1::foundation-model/${FoundationModelId}
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-3::foundation-model/${FoundationModelId}
+
+  InquiryAgent:
+    Type: AWS::Bedrock::Agent
+    Properties:
+      AgentName: !Sub ${AWS::StackName}-agent
+      Description: Answers stock inquiries and registers equipment requests
+      AgentResourceRoleArn: !GetAtt AgentRole.Arn
+      FoundationModel: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${InferenceProfileId}
+      IdleSessionTTLInSeconds: 600
+      AutoPrepare: true
+      Instruction: |
+        あなたは社内の備品窓口の担当者です。備品の在庫照会と、備品の利用申請の登録だけを行います。日本語で簡潔に答えてください。
+        在庫数、保管場所、備品 ID は、必ずアクションの結果をもとに答え、推測で答えないでください。
+        備品が名前や分類で尋ねられたときは、一覧から該当する備品を探してください。
+        利用申請には、備品 ID、数量、社員番号、理由が必要です。足りない項目は利用者に尋ね、値を作らないでください。
+        申請を登録する前に、内容を示して利用者の同意を得てください。同意を得るまでは登録しないでください。
+        登録できたら、申請 ID と、承認待ちであることを伝えてください。
+        アクションがエラーを返したときは、その理由を伝え、登録できたとは言わないでください。
+        備品の在庫照会と利用申請のどちらでもない質問には、アクションを使わず、対応できない旨を伝えてください。
+      ActionGroups:
+        - ActionGroupName: InventoryActions
+          ActionGroupState: ENABLED
+          Description: 備品の在庫照会と、利用申請の登録を行う
+          ActionGroupExecutor:
+            Lambda: !GetAtt ActionFunction.Arn
+          ApiSchema:
+            # openapi.yaml と同じ内容。変えるときは両方を直す (scripts/test_bedrock_agents_lab.py が一致を確かめる)
+            Payload: |
+              openapi: 3.0.0
+              info:
+                title: Inventory API
+                description: 社内の備品の在庫照会と、利用申請の登録を行う API
+                version: 1.0.0
+              paths:
+                /items:
+                  get:
+                    operationId: listItems
+                    summary: 備品の一覧
+                    description: 登録されている全備品の ID、名前、分類、在庫数、保管場所を返す。備品 ID が分からないときや、利用者が備品を名前や分類で尋ねたときに使う。
+                    responses:
+                      "200":
+                        description: 備品の一覧
+                        content:
+                          application/json:
+                            schema:
+                              type: object
+                              required: [items]
+                              properties:
+                                items:
+                                  type: array
+                                  description: 備品の配列
+                                  items:
+                                    $ref: "#/components/schemas/Item"
+                      "500":
+                        description: 内部エラー
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+                /items/{itemId}:
+                  get:
+                    operationId: getItemStock
+                    summary: 備品 1 件の在庫照会
+                    description: 備品 ID を指定して、1 件の在庫数と保管場所を返す。備品 ID が分かっているときに使う。
+                    parameters:
+                      - name: itemId
+                        in: path
+                        required: true
+                        description: 備品 ID (例 MON-27)
+                        schema:
+                          type: string
+                    responses:
+                      "200":
+                        description: 備品の在庫
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Item"
+                      "400":
+                        description: 備品 ID の指定がない
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+                      "404":
+                        description: 備品が登録されていない
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+                      "500":
+                        description: 内部エラー
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+                /requests:
+                  post:
+                    operationId: createRequest
+                    summary: 備品の利用申請の登録
+                    description: 備品の利用申請を承認待ちで登録し、申請 ID を返す。備品 ID、数量、社員番号、理由がそろい、利用者が登録に同意した後にだけ使う。
+                    requestBody:
+                      required: true
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            required: [itemId, quantity, requesterId, reason]
+                            properties:
+                              itemId:
+                                type: string
+                                description: 備品 ID (例 MON-27)
+                              quantity:
+                                type: integer
+                                description: 申請する数量。1 から 10 の整数
+                              requesterId:
+                                type: string
+                                description: 申請者の社員番号。E と 4 桁の数字 (例 E1234)
+                              reason:
+                                type: string
+                                description: 申請の理由。200 文字以内
+                    responses:
+                      "201":
+                        description: 登録した申請
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Request"
+                      "400":
+                        description: 入力の誤り
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+                      "404":
+                        description: 備品が登録されていない
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+                      "409":
+                        description: 在庫の不足
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+                      "500":
+                        description: 内部エラー
+                        content:
+                          application/json:
+                            schema:
+                              $ref: "#/components/schemas/Error"
+              components:
+                schemas:
+                  Item:
+                    type: object
+                    required: [itemId, name, category, stock, location]
+                    properties:
+                      itemId:
+                        type: string
+                        description: 備品 ID
+                      name:
+                        type: string
+                        description: 備品の名前
+                      category:
+                        type: string
+                        description: 分類
+                      stock:
+                        type: integer
+                        description: 在庫数
+                      location:
+                        type: string
+                        description: 保管場所
+                  Request:
+                    type: object
+                    required: [requestId, itemId, quantity, requesterId, reason, status, createdAt]
+                    properties:
+                      requestId:
+                        type: string
+                        description: 申請 ID
+                      itemId:
+                        type: string
+                        description: 備品 ID
+                      quantity:
+                        type: integer
+                        description: 申請した数量
+                      requesterId:
+                        type: string
+                        description: 申請者の社員番号
+                      reason:
+                        type: string
+                        description: 申請の理由
+                      status:
+                        type: string
+                        description: 申請の状態。登録直後は PENDING (承認待ち)
+                      createdAt:
+                        type: string
+                        description: 登録日時 (UTC)
+                  Error:
+                    type: object
+                    required: [error, message]
+                    properties:
+                      error:
+                        type: string
+                        description: エラーコード
+                      message:
+                        type: string
+                        description: 利用者に伝えるエラーの理由
+
+  # エイリアスを作ると、その時点のエージェントが番号付きの版として固定される
+  InquiryAgentAlias:
+    Type: AWS::Bedrock::AgentAlias
+    Properties:
+      AgentId: !GetAtt InquiryAgent.AgentId
+      AgentAliasName: live
+
+Outputs:
+  AgentId:
+    Description: Agent ID
+    Value: !GetAtt InquiryAgent.AgentId
+  AgentAliasId:
+    Description: Agent alias ID
+    Value: !GetAtt InquiryAgentAlias.AgentAliasId
+  ItemsTableName:
+    Description: DynamoDB table for equipment stock
+    Value: !Ref ItemsTable
+  RequestsTableName:
+    Description: DynamoDB table for equipment requests
+    Value: !Ref RequestsTable
+  ActionFunctionName:
+    Description: Lambda function for the action group
+    Value: !Ref ActionFunction
+  ActionLogGroupName:
+    Description: CloudWatch Logs log group of the Lambda function
+    Value: !Ref ActionLogGroup
