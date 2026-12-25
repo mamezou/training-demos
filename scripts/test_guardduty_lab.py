@@ -114,6 +114,23 @@ class GuardDutyLabTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn(text, deletion)
 
+    def test_deletion_is_self_contained_and_handles_failed_stacks(self) -> None:
+        before, deletion = read("README.md").split("\n## 削除\n", 1)
+        preparation = deletion.split("aws cloudformation delete-stack", 1)[0]
+        for text in (
+            "export AWS_REGION=",
+            'export AWS_DEFAULT_REGION="$AWS_REGION"',
+            "export STACK_NAME=",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(text, preparation)
+        after_manual_delete = deletion.split("aws guardduty delete-detector", 1)[1]
+        self.assertIn("DELETE_FAILED", after_manual_delete)
+        self.assertIn("aws cloudformation delete-stack", after_manual_delete)
+        troubleshooting = before.split("\n## うまくいかないとき\n", 1)[1]
+        self.assertIn("ROLLBACK_COMPLETE", troubleshooting)
+        self.assertIn("aws cloudformation delete-stack", troubleshooting)
+
     def test_bash_blocks_are_syntactically_valid(self) -> None:
         blocks = re.findall(r"```bash\n(.*?)```", read("README.md"), re.S)
         self.assertGreaterEqual(len(blocks), 10)

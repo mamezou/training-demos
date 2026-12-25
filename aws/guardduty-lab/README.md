@@ -32,6 +32,8 @@ CloudFormationテンプレート[guardduty-lab.yaml](guardduty-lab.yaml)が作�
 
 GuardDutyを新しく有効化すると、対応しているリージョンでは、Runtime Monitoring以外の検出器レベルの保護プランが既定で有効になります。この教材で使わない`EKS_AUDIT_LOGS`、`RDS_LOGIN_EVENTS`、`LAMBDA_NETWORK_LOGS`、`RUNTIME_MONITORING`、`AI_PROTECTION`は`DISABLED`にし、分析対象と課金を必要な範囲に絞っています。
 
+> [CreateDetectorのAPIリファレンス](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_CreateDetector.html)では、機能を1つも指定しない場合、`RUNTIME_MONITORING`以外の任意機能は既定で有効になると説明されています。`AI_PROTECTION`はテンプレートで`DISABLED`にしていますが、`AI_ANALYST`は指定していないため、リージョンによっては有効と表示される可能性があります。どちらも既定値と対応リージョンは変わることがあるので、[手順3](#3-guarddutyと保護プランの状態を確認する)の一覧とコンソールで、実施するリージョンでの状態を確認してください。
+
 Malware Protection for EC2は常時スキャンではありません。GuardDutyがスキャン開始の対象と定める検出が出たときに、EBSボリュームのレプリカをスキャンします。また、S3オブジェクトをアップロード時にスキャンするMalware Protection for S3とは別の機能です。この教材ではMalware Protection for S3は有効にしません。
 
 ## 課金の目安
@@ -239,6 +241,22 @@ aws cloudformation describe-stack-events \
 
 機能名が無効である、またはリージョンで対応していないというエラーの場合は、東京リージョンで実施してください。対象外の保護プランの行をテンプレートから消すと、その保護プランが既定で有効になることがあるため、消さずに対応しているリージョンを選んでください。
 
+最初の作成に失敗したスタックは`ROLLBACK_COMPLETE`で残り、そのままでは再デプロイできません。まず状態を確認します。
+
+```bash
+aws cloudformation describe-stacks \
+  --stack-name "$STACK_NAME" \
+  --query 'Stacks[0].StackStatus' \
+  --output text
+```
+
+`ROLLBACK_COMPLETE`なら、失敗の原因を直し、失敗したスタックを削除してから[手順2](#2-cloudformationスタックを作る)をやり直してください。
+
+```bash
+aws cloudformation delete-stack --stack-name "$STACK_NAME"
+aws cloudformation wait stack-delete-complete --stack-name "$STACK_NAME"
+```
+
 ### `get-detector`で`Features`が空、または期待した機能が`ENABLED`にならない
 
 - AWS CLIが古い場合は、v2の新しい版に更新して再実行してください。
@@ -267,6 +285,26 @@ aws cloudformation describe-stack-events \
 
 検出器を残すと分析と課金が続くため、使い終わったら必ず削除します。スタックを削除すると、テンプレートが作った検出器も削除され、そのリージョンのGuardDutyは無効化されます。検出器の削除では、既存の検出とGuardDutyの設定も失われます。公式の説明は[Suspending or disabling GuardDuty](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_suspend-disable.html)を参照してください。
 
+最初に、対象のリージョンとスタック名を設定し直します。別のターミナルを開いたときは、作成時の環境変数は引き継がれません。東京以外のリージョンで実施した場合は、`AWS_REGION`の値を**実際にスタックを作ったリージョン**に書き換えてから実行してください。スタック名を変えた場合は`STACK_NAME`も同じです。
+
+```bash
+export AWS_REGION=ap-northeast-1
+export AWS_DEFAULT_REGION="$AWS_REGION"
+export STACK_NAME=guardduty-lab
+```
+
+アカウントと、削除するスタックが見つかることを確認します。
+
+```bash
+aws sts get-caller-identity
+aws cloudformation describe-stacks \
+  --stack-name "$STACK_NAME" \
+  --query 'Stacks[0].{Name:StackName,Status:StackStatus,DetectorId:Outputs[?OutputKey==`DetectorId`]|[0].OutputValue}' \
+  --output table
+```
+
+表示された`DetectorId`は、手順3で検出器を見分けるときに使うので控えておきます。まだ削除していないのに`does not exist`と表示された場合は、リージョン、スタック名、アカウントのどれかが作成時と違います。存在しないスタックに`delete-stack`を実行してもエラーにならず、検出器と課金が残ったことに気づけないため、直してから先へ進んでください。
+
 ### 1. スタックを削除する
 
 ```bash
@@ -274,15 +312,18 @@ aws cloudformation delete-stack --stack-name "$STACK_NAME"
 aws cloudformation wait stack-delete-complete --stack-name "$STACK_NAME"
 ```
 
+`wait`がエラーで終わった場合は、スタックが`DELETE_FAILED`になっている可能性があります。手順2と3へ進んでください。
+
 ### 2. 検出器が残っていないことを確認する
 
 ```bash
+echo "確認するリージョン: $AWS_REGION"
 aws guardduty list-detectors --query 'DetectorIds' --output text
 ```
 
-何も表示されないか、`None`だけなら、そのリージョンのGuardDutyは無効化されています。これで削除は完了です。
+スタックを作ったリージョンで、何も表示されないか`None`だけなら、そのリージョンのGuardDutyは無効化されています。手順1の`wait`もエラーなく終わっていれば、[手順4](#4-残存物と料金を確認する)へ進みます。検出器がなくても`wait`がエラーだった場合は、手順3の後半にあるスタックの再削除を行います。
 
-### 3. 検出器が残った場合だけ、無効化して削除する
+### 3. 検出器やスタックが残った場合だけ、削除する
 
 スタックの削除に失敗した場合や、検出器が残っている場合だけ、次を実行します。`delete-detector`は検出と設定を消します。このハンズオンで作った検出器であることを確認してから実行してください。ハンズオン以前からあった検出器かもしれない場合は、実行しないで管理者に確認してください。
 
@@ -296,6 +337,22 @@ aws guardduty delete-detector --detector-id "$LEFT_DETECTOR_ID"
 
 ```bash
 aws guardduty list-detectors --query 'DetectorIds' --output text
+```
+
+検出器を手動で削除しても、`DELETE_FAILED`のスタックは残ります。検出器がなくなったことを確認してから、スタックをもう一度削除します。
+
+```bash
+aws cloudformation delete-stack --stack-name "$STACK_NAME"
+aws cloudformation wait stack-delete-complete --stack-name "$STACK_NAME"
+```
+
+再び失敗した場合は、次のコマンドで理由を確認します。権限不足などの原因を直してから、もう一度削除してください。
+
+```bash
+aws cloudformation describe-stack-events \
+  --stack-name "$STACK_NAME" \
+  --query 'StackEvents[?ResourceStatus==`DELETE_FAILED`].[LogicalResourceId,ResourceStatusReason]' \
+  --output table
 ```
 
 ### 4. 残存物と料金を確認する
