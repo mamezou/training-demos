@@ -55,6 +55,7 @@
 | AWS | [Advanced Architecting on AWS](aws/advanced-architecting-on-aws/) | [tgw-demo-share](aws/advanced-architecting-on-aws/tgw-demo-share/) | ハンズオン(CDK) | テキスト図 | **要削除**(Transit Gateway、EC2) |
 | AWS | [Advanced Architecting on AWS](aws/advanced-architecting-on-aws/) | [ecs-cicd-cdk](aws/advanced-architecting-on-aws/ecs-cicd-cdk/) | ハンズオン(CDK) | あり | **要削除**(ALB、Fargate)。削除後に残るリソースも確認 |
 | AWS | [Developing Generative AI Applications on AWS](aws/developing-genai/) | [bedrock-kb-rag-cdk](aws/developing-genai/bedrock-kb-rag-cdk/) | ハンズオン(CDK) | あり | **低額**(保存、検索、モデル呼び出し) |
+| AWS | [Developing Generative AI Applications on AWS](aws/developing-genai/) | [bedrock-agents-inventory-cfn](aws/developing-genai/bedrock-agents-inventory-cfn/) | ハンズオン(CloudFormation) | あり(README に簡略図。詳しい図は `.drawio` のみで、[diagrams.net](https://app.diagrams.net/) などで開く) | **低額**(モデル推論、Lambda、DynamoDB など)。Bedrock Agents の利用実績がないアカウントではローカル実行のみ |
 | AWS | [Advanced Generative AI Development on AWS](aws/advanced-developing-genai/) | [bedrock-guardrails-cdk](aws/advanced-developing-genai/bedrock-guardrails-cdk/) | ハンズオン(CDK) | あり | **低額**(ガードレールの評価、モデル推論) |
 | AWS | [AWS初級コース](aws/aws-fundamentals/) | [Technical Essentials の追加課題](aws/aws-fundamentals/technical-essentials-handout/) | 配布資料(演習) | なし | 研修のラボの追加課題(ラボ本体の手順は研修ポータル) |
 | AWS / セキュリティ | サービス別教材 | [guardduty-lab](aws/guardduty-lab/) | ハンズオン(CloudFormation) | あり(SVG) | **低額**(GuardDutyの分析量。無料試用中は教材操作が0円の見込み)。使用後はスタック削除と検出器の残存確認 |

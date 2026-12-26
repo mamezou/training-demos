@@ -1,0 +1,180 @@
+openapi: 3.0.0
+info:
+  title: Inventory API
+  description: 社内の備品の在庫照会と、利用申請の登録を行う API
+  version: 1.0.0
+paths:
+  /items:
+    get:
+      operationId: listItems
+      summary: 備品の一覧
+      description: 登録されている全備品の ID、名前、分類、在庫数、保管場所を返す。備品 ID が分からないときや、利用者が備品を名前や分類で尋ねたときに使う。
+      responses:
+        "200":
+          description: 備品の一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    description: 備品の配列
+                    items:
+                      $ref: "#/components/schemas/Item"
+        "500":
+          description: 内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /items/{itemId}:
+    get:
+      operationId: getItemStock
+      summary: 備品 1 件の在庫照会
+      description: 備品 ID を指定して、1 件の在庫数と保管場所を返す。備品 ID が分かっているときに使う。
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          description: 備品 ID (例 MON-27)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 備品の在庫
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: 備品 ID の指定がない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 備品が登録されていない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /requests:
+    post:
+      operationId: createRequest
+      summary: 備品の利用申請の登録
+      description: 備品の利用申請を承認待ちで登録し、申請 ID を返す。備品 ID、数量、社員番号、理由がそろい、利用者が登録に同意した後にだけ使う。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [itemId, quantity, requesterId, reason]
+              properties:
+                itemId:
+                  type: string
+                  description: 備品 ID (例 MON-27)
+                quantity:
+                  type: integer
+                  description: 申請する数量。1 から 10 の整数
+                requesterId:
+                  type: string
+                  description: 申請者の社員番号。E と 4 桁の数字 (例 E1234)
+                reason:
+                  type: string
+                  description: 申請の理由。200 文字以内
+      responses:
+        "201":
+          description: 登録した申請
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Request"
+        "400":
+          description: 入力の誤り
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: 備品が登録されていない
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: 在庫の不足
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: 内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Item:
+      type: object
+      required: [itemId, name, category, stock, location]
+      properties:
+        itemId:
+          type: string
+          description: 備品 ID
+        name:
+          type: string
+          description: 備品の名前
+        category:
+          type: string
+          description: 分類
+        stock:
+          type: integer
+          description: 在庫数
+        location:
+          type: string
+          description: 保管場所
+    Request:
+      type: object
+      required: [requestId, itemId, quantity, requesterId, reason, status, createdAt]
+      properties:
+        requestId:
+          type: string
+          description: 申請 ID
+        itemId:
+          type: string
+          description: 備品 ID
+        quantity:
+          type: integer
+          description: 申請した数量
+        requesterId:
+          type: string
+          description: 申請者の社員番号
+        reason:
+          type: string
+          description: 申請の理由
+        status:
+          type: string
+          description: 申請の状態。登録直後は PENDING (承認待ち)
+        createdAt:
+          type: string
+          description: 登録日時 (UTC)
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: エラーコード
+        message:
+          type: string
+          description: 利用者に伝えるエラーの理由
