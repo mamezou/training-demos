@@ -1,0 +1,91 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="az104-vnet-peering-nsg" name="Azure">
+    <mxGraphModel dx="1400" dy="780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="780" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="fontFamily=IPAPGothic;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="778" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="VNet ピアリングと NSG・ユーザー定義ルートによる 2 拠点の接続" vertex="1">
+          <mxGeometry height="34" width="1320" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0078D4;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=14;fontStyle=1;fontColor=#0078D4;" value="リソースグループ rg-lab-az104-vnet-peering" vertex="1">
+          <mxGeometry height="670" width="1140" x="230" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/general/Resource_Groups.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="240" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet-a" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="拠点 A: vnet-lab-az104-site-a(10.10.0.0/16)" vertex="1">
+          <mxGeometry height="580" width="430" x="250" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet-a-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Virtual_Networks.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="260" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="snet-app" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="サブネット snet-app(10.10.1.0/24)" vertex="1">
+          <mxGeometry height="510" width="390" x="270" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet-b" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=40;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="拠点 B: vnet-lab-az104-site-b(10.20.0.0/16)" vertex="1">
+          <mxGeometry height="580" width="430" x="920" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet-b-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Virtual_Networks.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="930" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="snet-web" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;" value="サブネット snet-web(10.20.1.0/24)" vertex="1">
+          <mxGeometry height="330" width="390" x="940" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="snet-mgmt" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#F7F7F7;strokeColor=#666666;strokeWidth=1;verticalAlign=middle;align=center;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;サブネット snet-mgmt(10.20.2.0/24)&lt;/b&gt;&lt;br&gt;拠点 A から届かせないサブネット(VM なし)" vertex="1">
+          <mxGeometry height="120" width="390" x="940" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="80" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="client-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;fontStyle=1;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="受講者&lt;br&gt;(Cloud Shell・手元の PC)" vertex="1">
+          <mxGeometry height="44" width="190" x="17" y="398" as="geometry" />
+        </mxCell>
+        <mxCell id="nsg-a" parent="1" style="fontFamily=IPAPGothic;rounded=1;html=1;whiteSpace=wrap;fillColor=#FDECEE;strokeColor=#C50F1F;strokeWidth=1.5;align=center;verticalAlign=middle;fontSize=12;fontColor=#1F1F1F;" value="&lt;b&gt;NSG(拠点 A)&lt;/b&gt;&lt;br&gt;4000 拒否: VirtualNetwork からの受信" vertex="1">
+          <mxGeometry height="50" width="330" x="300" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-a" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/compute/Virtual_Machine.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="433" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-a-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="&lt;b&gt;vm-site-a&lt;/b&gt; 10.10.1.4&lt;br&gt;パブリック IP は&lt;br&gt;送信だけに使う" vertex="1">
+          <mxGeometry height="60" width="150" x="485" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="route-table" parent="1" style="fontFamily=IPAPGothic;rounded=1;html=1;whiteSpace=wrap;fillColor=#FFF4E5;strokeColor=#B95E00;strokeWidth=1.5;align=center;verticalAlign=middle;fontSize=12;fontColor=#1F1F1F;" value="&lt;b&gt;ルートテーブル rt-lab-az104-site-a&lt;/b&gt;&lt;br&gt;drop-site-b-mgmt: 10.20.2.0/24 → None" vertex="1">
+          <mxGeometry height="80" width="330" x="300" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="nsg-b" parent="1" style="fontFamily=IPAPGothic;rounded=1;html=1;whiteSpace=wrap;fillColor=#FDECEE;strokeColor=#C50F1F;strokeWidth=1.5;align=center;verticalAlign=middle;fontSize=12;fontColor=#1F1F1F;" value="&lt;b&gt;NSG(拠点 B)&lt;/b&gt;&lt;br&gt;100 許可: 10.10.1.0/24 から TCP 80&lt;br&gt;4000 拒否: VirtualNetwork からの受信" vertex="1">
+          <mxGeometry height="64" width="330" x="970" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-b" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/compute/Virtual_Machine.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="1103" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-b-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=left;verticalAlign=top;fontColor=#1F1F1F;" value="&lt;b&gt;vm-site-b&lt;/b&gt; 10.20.1.4&lt;br&gt;Web サーバー(TCP 80)&lt;br&gt;パブリック IP なし" vertex="1">
+          <mxGeometry height="60" width="150" x="1175" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="e-peering" edge="1" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;startArrow=oval;startFill=1;endArrow=oval;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#6B3FA0;strokeWidth=3;fontSize=12;fontStyle=1;fontColor=#6B3FA0;" value="VNet ピアリング&lt;br&gt;peer-a-to-b / peer-b-to-a">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="165" as="sourcePoint" />
+            <mxPoint x="920" y="165" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-client-vm" edge="1" parent="1" source="client" target="vm-a" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=1.5;dashed=1;dashPattern=7 5;fontSize=12;fontColor=#404040;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="① Run Command">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-http" edge="1" parent="1" source="vm-a" target="vm-b" style="fontFamily=IPAPGothic;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" value="② HTTP 80 は許可">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ssh" edge="1" parent="1" source="vm-a" target="vm-b" style="fontFamily=IPAPGothic;rounded=0;html=1;endArrow=cross;endFill=0;endSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#C50F1F;strokeWidth=2;dashed=1;dashPattern=7 5;fontSize=12;fontStyle=1;fontColor=#C50F1F;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" value="③ SSH 22 は NSG で拒否">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-vm-route" edge="1" parent="1" source="vm-a" target="route-table" style="fontFamily=IPAPGothic;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#B95E00;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#B95E00;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="④ 管理用サブネット宛て">
+          <mxGeometry x="0.5" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-route-mgmt" edge="1" parent="1" source="route-table" target="snet-mgmt" style="fontFamily=IPAPGothic;rounded=0;html=1;endArrow=cross;endFill=0;endSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#B95E00;strokeWidth=2;dashed=1;dashPattern=7 5;fontSize=12;fontStyle=1;fontColor=#B95E00;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="⑤ UDR で破棄(届かない)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

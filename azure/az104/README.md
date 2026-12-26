@@ -112,6 +112,10 @@ Linux VMを1台、Log Analyticsワークスペース、データ収集ルール�
 
 パブリックアクセスを閉じたStorage Accountに、VNetの中のVMからPrivate EndpointとPrivate DNS Zoneを使って接続する構成を、Bicepで作ります。Blobを読み書きできることを確かめたあと、DNSのリンクを外して接続できなくなることと、戻すと復旧することを見ます。手順・課金の目安・削除方法は[private-endpoint-storage-bicep/README.md](private-endpoint-storage-bicep/README.md)にあります。
 
+### VNetピアリングとNSGで2拠点ネットワークを安全に接続する([vnet-peering-nsg-bicep](vnet-peering-nsg-bicep/))
+
+2つのVNetをピアリングでつなぎ、NSGとユーザー定義ルートで通信をHTTPだけに絞る構成を、Bicepで作ります。NSGの拒否の規則を外すとピアリング先からの通信がすべて通ることと、ルートを足すとNSGで許可していても届かなくなることを見て、Network Watcherで原因を切り分けます。手順・課金の目安・削除方法は[vnet-peering-nsg-bicep/README.md](vnet-peering-nsg-bicep/README.md)にあります。
+
 ## 自分で試した後の削除
 
 自分のサブスクリプションで試した場合は、作成したリソースグループごと削除します。Recovery Servicesコンテナーでバックアップを有効にした場合は、先にコンテナーの[バックアップ項目]でバックアップを停止してバックアップデータを削除し、ストレージアカウントの登録を解除します。ファイル共有のバックアップはストレージアカウントに削除ロックを付けるため、ロックが残っているとリソースグループを削除できません。削除したバックアップデータは14日間論理削除の状態で残り、その間はコンテナーを削除できません。
