@@ -1,0 +1,376 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  AWS Config detection and remediation hands-on lab. Contains intentionally noncompliant resources.
+  Use only in a sandbox account and delete the stack after the lab.
+
+Parameters:
+  # レコーダーはリージョンごとに 1 つなので、既定値を置かず、手順 2 の判定結果を必ず指定させる
+  CreateRecorder:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Description: "true = create the recorder, delivery channel and delivery bucket. false = use the existing recorder without changing it."
+  RemediationMode:
+    Type: String
+    Default: manual
+    AllowedValues: [manual, automatic]
+    Description: "manual = remediate only when you start it. automatic = AWS Config starts remediation by itself."
+
+Conditions:
+  CreatesRecorder: !Equals [!Ref CreateRecorder, "true"]
+  IsAutomatic: !Equals [!Ref RemediationMode, automatic]
+
+Resources:
+  # ---- 記録(CreateRecorder=true のときだけ作る) ----
+
+  # 設定履歴の配信先。ラボの検出対象ではなく、すぐ消す前提なのでバージョニングは使わない
+  DeliveryBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreatesRecorder
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireLabHistory
+            Status: Enabled
+            ExpirationInDays: 7
+
+  DeliveryBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreatesRecorder
+    Properties:
+      Bucket: !Ref DeliveryBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: RequireTLS
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt DeliveryBucket.Arn
+              - !Sub "${DeliveryBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+          - Sid: ConfigBucketCheck
+            Effect: Allow
+            Principal:
+              Service: config.amazonaws.com
+            Action:
+              - s3:GetBucketAcl
+              - s3:ListBucket
+            Resource: !GetAtt DeliveryBucket.Arn
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+          - Sid: ConfigDelivery
+            Effect: Allow
+            Principal:
+              Service: config.amazonaws.com
+            Action: s3:PutObject
+            Resource: !Sub "${DeliveryBucket.Arn}/AWSLogs/${AWS::AccountId}/Config/*"
+            # ACL は無効(BucketOwnerEnforced)で、所有者は常にこのアカウントになる。s3:x-amz-acl の条件は付けない
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  # 読み取りは AWS Config 用の AWS 管理ポリシー、書き込みは配信用バケットの決まったパスだけ
+  RecorderRole:
+    Type: AWS::IAM::Role
+    Condition: CreatesRecorder
+    Properties:
+      Description: AWS Config lab - recorder
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: config.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AWS_ConfigRole"
+      Policies:
+        - PolicyName: deliver-to-lab-bucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetBucketAcl
+                  - s3:ListBucket
+                Resource: !GetAtt DeliveryBucket.Arn
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${DeliveryBucket.Arn}/AWSLogs/${AWS::AccountId}/Config/*"
+
+  # レコーダーの開始には配信チャネルが、配信チャネルの作成にはレコーダーが要る。
+  # CloudFormation が並行して作るので、この 2 つの間に DependsOn を書いてはいけない(待ち合ったまま失敗する)。
+  # Name は指定しない。既存のレコーダーと同じ名前にすると、上書きするおそれがある。
+  ConfigRecorder:
+    Type: AWS::Config::ConfigurationRecorder
+    Condition: CreatesRecorder
+    Properties:
+      RoleARN: !GetAtt RecorderRole.Arn
+      RecordingGroup:
+        AllSupported: false
+        IncludeGlobalResourceTypes: false
+        ResourceTypes:
+          - AWS::EC2::SecurityGroup
+          - AWS::S3::Bucket
+
+  DeliveryChannel:
+    Type: AWS::Config::DeliveryChannel
+    Condition: CreatesRecorder
+    DependsOn: DeliveryBucketPolicy
+    Properties:
+      S3BucketName: !Ref DeliveryBucket
+
+  # ---- 検証用の非準拠リソース ----
+
+  # インターネットゲートウェイもインスタンスもない、孤立した VPC
+  LabVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/24
+      Tags:
+        - Key: Name
+          Value: !Ref AWS::StackName
+
+  # 【わざと危険にした設定】SSH を全開放する。どのインスタンスにもアタッチしない
+  LabSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: AWS Config lab - intentionally open SSH - do not attach
+      VpcId: !Ref LabVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+          Description: Intentionally noncompliant for the lab
+
+  # 【わざと危険にした設定】VersioningConfiguration がない(バージョニング無効)。公開はしない
+  LabBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # ---- 検出 ----
+  # Scope で、ラボのリソース 1 つだけに絞る。
+  # CreateRecorder=false のとき、存在しないリソースへの DependsOn は CloudFormation が無視する。
+
+  SshRule:
+    Type: AWS::Config::ConfigRule
+    DependsOn:
+      - ConfigRecorder
+      - DeliveryChannel
+    Properties:
+      ConfigRuleName: !Sub "${AWS::StackName}-ssh"
+      Description: Lab security group must not allow SSH from anywhere
+      Scope:
+        ComplianceResourceTypes:
+          - AWS::EC2::SecurityGroup
+        ComplianceResourceId: !GetAtt LabSecurityGroup.GroupId
+      Source:
+        Owner: AWS
+        SourceIdentifier: INCOMING_SSH_DISABLED
+
+  VersioningRule:
+    Type: AWS::Config::ConfigRule
+    DependsOn:
+      - ConfigRecorder
+      - DeliveryChannel
+    Properties:
+      ConfigRuleName: !Sub "${AWS::StackName}-versioning"
+      Description: Lab bucket must have versioning enabled
+      Scope:
+        ComplianceResourceTypes:
+          - AWS::S3::Bucket
+        ComplianceResourceId: !Ref LabBucket
+      Source:
+        Owner: AWS
+        SourceIdentifier: S3_BUCKET_VERSIONING_ENABLED
+
+  # ---- 修復 ----
+  # 変更できるのはラボのリソースだけ。ルールの対象が想定より広がっても、ほかのリソースは変更できない。
+
+  SshRemediationRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: AWS Config lab - remove open SSH from the lab security group
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ssm.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: remediate-lab-security-group
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Describe 系はリソースを限定できない
+              - Effect: Allow
+                Action: ec2:DescribeSecurityGroups
+                Resource: "*"
+              - Effect: Allow
+                Action: ec2:RevokeSecurityGroupIngress
+                Resource: !Sub "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/${LabSecurityGroup.GroupId}"
+
+  VersioningRemediationRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: AWS Config lab - enable versioning on the lab bucket
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ssm.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: remediate-lab-bucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetBucketVersioning
+                  - s3:PutBucketVersioning
+                Resource: !GetAtt LabBucket.Arn
+
+  # 自作の runbook。全開放の SSH ルールだけを取り除き、すでになければ何もせず成功する。
+  # Content を文字列にしているのは、CloudFormation に数値や真偽値の型を変えられないようにするため。
+  SshRunbook:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: Automation
+      DocumentFormat: YAML
+      UpdateMethod: NewVersion
+      Content: |
+        schemaVersion: "0.3"
+        description: Remove SSH (tcp/22) ingress open to 0.0.0.0/0 or ::/0 from one security group.
+        assumeRole: "{{ AutomationAssumeRole }}"
+        parameters:
+          GroupId:
+            type: String
+            description: Security group ID
+            allowedPattern: "^sg-[0-9a-f]+$"
+          AutomationAssumeRole:
+            type: String
+            description: ARN of the role that Automation assumes
+        mainSteps:
+          - name: RemovePublicSsh
+            action: aws:executeScript
+            timeoutSeconds: 60
+            isEnd: true
+            inputs:
+              Runtime: python3.11
+              Handler: remove_public_ssh
+              InputPayload:
+                GroupId: "{{ GroupId }}"
+              Script: |
+                import boto3
+
+
+                def remove_public_ssh(events, context):
+                    ec2 = boto3.client("ec2")
+                    group_id = events["GroupId"]
+                    group = ec2.describe_security_groups(GroupIds=[group_id])["SecurityGroups"][0]
+                    targets = []
+                    for rule in group["IpPermissions"]:
+                        if (rule["IpProtocol"], rule.get("FromPort"), rule.get("ToPort")) != ("tcp", 22, 22):
+                            continue
+                        base = {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22}
+                        if any(r["CidrIp"] == "0.0.0.0/0" for r in rule.get("IpRanges", [])):
+                            targets.append({**base, "IpRanges": [{"CidrIp": "0.0.0.0/0"}]})
+                        if any(r["CidrIpv6"] == "::/0" for r in rule.get("Ipv6Ranges", [])):
+                            targets.append({**base, "Ipv6Ranges": [{"CidrIpv6": "::/0"}]})
+                    if targets:
+                        ec2.revoke_security_group_ingress(GroupId=group_id, IpPermissions=targets)
+                    return {"RevokedRules": len(targets)}
+
+  SshRemediation:
+    Type: AWS::Config::RemediationConfiguration
+    Properties:
+      ConfigRuleName: !Ref SshRule
+      TargetType: SSM_DOCUMENT
+      TargetId: !Ref SshRunbook
+      Parameters:
+        AutomationAssumeRole:
+          StaticValue:
+            Values:
+              - !GetAtt SshRemediationRole.Arn
+        # RESOURCE_ID は、非準拠と判定されたリソースの ID に置き換わる
+        GroupId:
+          ResourceValue:
+            Value: RESOURCE_ID
+      Automatic: !If [IsAutomatic, true, false]
+      MaximumAutomaticAttempts: !If [IsAutomatic, 3, !Ref AWS::NoValue]
+      RetryAttemptSeconds: !If [IsAutomatic, 300, !Ref AWS::NoValue]
+
+  VersioningRemediation:
+    Type: AWS::Config::RemediationConfiguration
+    Properties:
+      ConfigRuleName: !Ref VersioningRule
+      TargetType: SSM_DOCUMENT
+      TargetId: AWS-ConfigureS3BucketVersioning
+      Parameters:
+        AutomationAssumeRole:
+          StaticValue:
+            Values:
+              - !GetAtt VersioningRemediationRole.Arn
+        BucketName:
+          ResourceValue:
+            Value: RESOURCE_ID
+        VersioningState:
+          StaticValue:
+            Values:
+              - Enabled
+      Automatic: !If [IsAutomatic, true, false]
+      MaximumAutomaticAttempts: !If [IsAutomatic, 3, !Ref AWS::NoValue]
+      RetryAttemptSeconds: !If [IsAutomatic, 300, !Ref AWS::NoValue]
+
+Outputs:
+  SecurityGroupId:
+    Value: !GetAtt LabSecurityGroup.GroupId
+  LabBucketName:
+    Value: !Ref LabBucket
+  SshRuleName:
+    Value: !Ref SshRule
+  VersioningRuleName:
+    Value: !Ref VersioningRule
+  RecorderName:
+    Condition: CreatesRecorder
+    Value: !Ref ConfigRecorder
+  DeliveryBucketName:
+    Condition: CreatesRecorder
+    Value: !Ref DeliveryBucket

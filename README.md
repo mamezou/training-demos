@@ -14,6 +14,7 @@
 - [GuardDutyの有効化と検出結果の読み方を学ぶハンズオン(サービス別教材)](aws/guardduty-lab/)
 - [IAM Access Analyzerで外部共有と権限過剰を検出するハンズオン(サービス別教材)](aws/iam-access-analyzer-lab/)
 - [CloudTrailの監査ログをS3へ暗号化して保存するハンズオン(サービス別教材)](aws/cloudtrail-s3-logging-lab/)
+- [AWS Configで危険な設定を検出し自動修復するハンズオン(サービス別教材)](aws/config-remediation-lab/)
 
 ### Azure
 
@@ -45,6 +46,8 @@
 - **低額**: 主に使った量に応じて料金がかかります。使い終わったら削除してください。
 - **無料**: 記載の前提を満たせば、リソースの料金はかかりません。
 
+構成図の欄の「あり」は、draw.ioで開く`.drawio`ファイルがあることを表します。「あり(SVG)」の教材には、ブラウザでそのまま見られるSVGもあります。
+
 | クラウド / 分野 | コース | ハンズオン | 種別 | 構成図 | 課金・削除の注意 |
 | --- | --- | --- | --- | --- | --- |
 | AWS | [Architecting on AWS](aws/architecting-on-aws/) | [scalable-website-cfn](aws/architecting-on-aws/scalable-website-cfn/) | ハンズオン(CloudFormation) | あり | **要削除**(EC2、RDS など) |
@@ -59,6 +62,7 @@
 | AWS / セキュリティ | サービス別教材 | [guardduty-lab](aws/guardduty-lab/) | ハンズオン(CloudFormation) | あり(SVG) | **低額**(GuardDutyの分析量。無料試用中は教材操作が0円の見込み)。使用後はスタック削除と検出器の残存確認 |
 | AWS / セキュリティ | サービス別教材 | [iam-access-analyzer-lab](aws/iam-access-analyzer-lab/) | ハンズオン(CloudFormation) | あり | **低額**(S3 の保存とリクエスト)。任意の手順の未使用アクセスアナライザーは、アカウント内のロールとユーザーの数に応じて、作成時と毎月 1 日に課金されるため**要削除** |
 | AWS / セキュリティ | サービス別教材 | [cloudtrail-s3-logging-lab](aws/cloudtrail-s3-logging-lab/) | ハンズオン(CloudFormation) | あり(SVG) | **低額**(KMS キー、S3 の保存とリクエスト。ほかに証跡があると管理イベントの追加コピーも課金)。使用後はバケットの全バージョンとスタックを削除し、KMS キーの削除待機を確認 |
+| AWS / セキュリティ | サービス別教材 | [config-remediation-lab](aws/config-remediation-lab/) | ハンズオン(CloudFormation) | あり | **要削除**(AWS Config の記録と評価、SSM Automation。ラボ分は 0.1 USD 程度の概算)。レコーダーを新しく作ると、同じリージョンの既存のセキュリティグループと S3 バケットの記録も課金 |
 | Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
 | Azure | [AZ-104](azure/az104/) | [monitor-backup-bicep](azure/az104/monitor-backup-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM、ディスク、Azure Backup)。バックアップデータは削除後も既定で 14 日間残る |
 | Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.030 USD の概算) |

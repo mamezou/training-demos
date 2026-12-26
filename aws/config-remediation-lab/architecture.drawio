@@ -1,0 +1,78 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="config-remediation-lab" name="Page-1">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="798" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="AWS Configで危険な設定を検出し、SSM Automationで修復する" vertex="1">
+          <mxGeometry height="34" width="1300" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-aws" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#404040;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=16;fontStyle=1;fontColor=#1F1F1F;" value="AWSアカウント（1リージョン）" vertex="1">
+          <mxGeometry height="620" width="1080" x="280" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-lab" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#C62828;strokeWidth=2;dashed=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=14;fontStyle=1;fontColor=#C62828;" value="わざと非準拠にしたリソース" vertex="1">
+          <mxGeometry height="310" width="290" x="1040" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="box-learner" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="受講者&#xa;AWS CLI" vertex="1">
+          <mxGeometry height="90" width="140" x="40" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="box-recorder" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="AWS Config レコーダー&#xa;ConfigRecorder&#xa;（既存があれば作らずに使う）" vertex="1">
+          <mxGeometry height="90" width="220" x="350" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="box-delivery" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#7AA116;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="配信用 S3 バケット&#xa;DeliveryBucket&#xa;（レコーダーと一緒に作る）" vertex="1">
+          <mxGeometry height="90" width="220" x="740" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="box-rules" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="AWS Config マネージドルール&#xa;INCOMING_SSH_DISABLED&#xa;S3_BUCKET_VERSIONING_ENABLED" vertex="1">
+          <mxGeometry height="90" width="220" x="350" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="box-runbooks" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="SSM Automation の runbook&#xa;SshRunbook（自作）&#xa;AWS-ConfigureS3BucketVersioning" vertex="1">
+          <mxGeometry height="90" width="220" x="740" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="box-roles" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="修復用 IAM ロール 2つ&#xa;変更できるのは&#xa;ラボのリソースだけ" vertex="1">
+          <mxGeometry height="90" width="220" x="740" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="box-sg" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="LabSecurityGroup&#xa;SSH を 0.0.0.0/0 に開放&#xa;（アタッチ先なし）" vertex="1">
+          <mxGeometry height="90" width="210" x="1090" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="box-bucket" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#7AA116;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="LabBucket&#xa;バージョニング無効&#xa;（非公開）" vertex="1">
+          <mxGeometry height="90" width="210" x="1090" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-record" edge="1" parent="1" source="frame-lab" target="box-recorder" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="設定の変更を記録">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1185" y="125" />
+              <mxPoint x="460" y="125" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-deliver" edge="1" parent="1" source="box-recorder" target="box-delivery" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="履歴を配信">
+          <mxGeometry y="14" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-evaluate" edge="1" parent="1" source="box-recorder" target="box-rules" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="① 変更のたびに評価">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-manual" edge="1" parent="1" source="box-learner" target="box-rules" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=block;endFill=1;fontColor=#404040;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="② 手動修復を指示">
+          <mxGeometry y="16" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-start" edge="1" parent="1" source="box-rules" target="box-runbooks" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#2E7D32;strokeWidth=2;endArrow=block;endFill=1;fontColor=#2E7D32;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="修復を起動&#xa;③ 自動修復では指示不要">
+          <mxGeometry y="22" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-assume" edge="1" parent="1" source="box-runbooks" target="box-roles" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=block;endFill=1;fontColor=#404040;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="ロールを引き受ける">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-fix-sg" edge="1" parent="1" source="box-runbooks" target="box-sg" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#2E7D32;strokeWidth=2;endArrow=block;endFill=1;fontColor=#2E7D32;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-fix-bucket" edge="1" parent="1" source="box-runbooks" target="box-bucket" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#2E7D32;strokeWidth=2;endArrow=block;endFill=1;fontColor=#2E7D32;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#AAAAAA;strokeWidth=1;verticalAlign=middle;align=left;spacingLeft=10;fontSize=12;fontColor=#1F1F1F;" value="青の線: 記録と検出　／　緑の線: 修復　／　黒の破線: 受講者の指示と権限　／　LabSecurityGroup を置く VPC にはインターネットゲートウェイもインスタンスもない" vertex="1">
+          <mxGeometry height="50" width="1320" x="40" y="715" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
