@@ -1,0 +1,455 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Secrets Manager rotation every 30 days for an RDS for MySQL user, encrypted with a customer managed KMS key
+Parameters:
+  LayerArn:
+    Type: String
+    Description: ARN (with version) of the Lambda layer that contains PyMySQL and the RDS CA bundle
+    AllowedPattern: 'arn:aws[a-z-]*:lambda:[a-z0-9-]+:[0-9]{12}:layer:[A-Za-z0-9_-]+:[0-9]+'
+Resources:
+  # --- Encryption key and secret ---
+  SecretKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Secrets Manager rotation lab secret encryption
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          # Both statements delegate to IAM: callers also need an IAM policy that allows the action.
+          - Sid: AllowKeyAdministration
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action:
+              - kms:Create*
+              - kms:Describe*
+              - kms:Enable*
+              - kms:List*
+              - kms:Put*
+              - kms:Update*
+              - kms:Revoke*
+              - kms:Disable*
+              - kms:Get*
+              - kms:Delete*
+              - kms:TagResource
+              - kms:UntagResource
+              - kms:ScheduleKeyDeletion
+              - kms:CancelKeyDeletion
+            Resource: '*'
+          # Secrets Manager calls KMS with the caller's permissions, not as a service principal.
+          - Sid: AllowUseThroughSecretsManagerOnly
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action:
+              - kms:Decrypt
+              - kms:GenerateDataKey
+            Resource: '*'
+            Condition:
+              StringEquals:
+                kms:ViaService: !Sub secretsmanager.${AWS::Region}.amazonaws.com
+  # AWS::SecretsManager::Secret has no rotation properties. RotationSchedule (below) turns on
+  # the 30-day rotation for this secret.
+  # Creation order: DbSecret -> Database -> SecretAttachment -> RotationSchedule.
+  DbSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: RDS for MySQL credentials for the rotation lab
+      KmsKeyId: !GetAtt SecretKey.Arn
+      GenerateSecretString:
+        # Database uses this name as its master user, and the rotation function logs in as the
+        # same user. Do not change it after the stack is created.
+        SecretStringTemplate: '{"username": "labadmin"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+
+  # --- Network without internet access ---
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.30.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Ref AWS::StackName
+  SubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.30.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+  SubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.30.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+  LambdaSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Rotation lab Lambda functions
+      VpcId: !Ref Vpc
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MySQL from the rotation lab Lambda functions only
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref LambdaSecurityGroup
+  EndpointSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTPS from the rotation lab Lambda functions only
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: !Ref LambdaSecurityGroup
+  SecretsManagerEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Vpc
+      VpcEndpointType: Interface
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.secretsmanager
+      PrivateDnsEnabled: true
+      # One subnet keeps the hourly charge to a single Availability Zone.
+      # The Lambda functions use the same subnet. SubnetB exists only for the DB subnet group.
+      SubnetIds:
+        - !Ref SubnetA
+      SecurityGroupIds:
+        - !Ref EndpointSecurityGroup
+
+  # --- Database ---
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Secrets Manager rotation lab
+      SubnetIds:
+        - !Ref SubnetA
+        - !Ref SubnetB
+  Database:
+    Type: AWS::RDS::DBInstance
+    # Lab data only: do not leave a billable snapshot behind.
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: mysql
+      EngineVersion: '8.4'
+      DBInstanceClass: db.t4g.micro
+      StorageType: gp3
+      AllocatedStorage: '20'
+      StorageEncrypted: true
+      MultiAZ: false
+      PubliclyAccessible: false
+      BackupRetentionPeriod: 0
+      DeletionProtection: false
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups:
+        - !Ref DbSecurityGroup
+      # ${DbSecret} makes CloudFormation finish the secret, including its generated password,
+      # before it resolves these references.
+      MasterUsername: !Sub '{{resolve:secretsmanager:${DbSecret}:SecretString:username}}'
+      MasterUserPassword: !Sub '{{resolve:secretsmanager:${DbSecret}:SecretString:password}}'
+  # Adds engine, host and port to the secret so the functions can connect.
+  # !Ref Database makes this wait for the DB instance. RotationSchedule waits for this resource,
+  # so the first rotation never sees a secret without host and port.
+  SecretAttachment:
+    Type: AWS::SecretsManager::SecretTargetAttachment
+    Properties:
+      SecretId: !Ref DbSecret
+      TargetId: !Ref Database
+      TargetType: AWS::RDS::DBInstance
+
+  # --- Rotation function ---
+  RotationLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 7
+  RotationRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+      Policies:
+        - PolicyName: RotateLabSecret
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:DescribeSecret
+                  - secretsmanager:GetSecretValue
+                  - secretsmanager:PutSecretValue
+                  - secretsmanager:UpdateSecretVersionStage
+                Resource: !Ref DbSecret
+              - Effect: Allow
+                Action: secretsmanager:GetRandomPassword
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
+                  - kms:GenerateDataKey
+                Resource: !GetAtt SecretKey.Arn
+                Condition:
+                  StringEquals:
+                    kms:EncryptionContext:SecretARN: !Ref DbSecret
+  RotationFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: Four-step single-user rotation for RDS for MySQL
+      Runtime: python3.14
+      Architectures: [arm64]
+      Handler: index.handler
+      Timeout: 60
+      MemorySize: 256
+      Role: !GetAtt RotationRole.Arn
+      Layers:
+        - !Ref LayerArn
+      LoggingConfig:
+        LogGroup: !Ref RotationLogGroup
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref LambdaSecurityGroup
+      # Inline code must stay under 4096 bytes, so the design notes are here:
+      # - The client fails fast and retries, so one lost connection does not use up the timeout.
+      # - TLS verifies the chain and host name, but skips the stricter RFC 5280 checks.
+      # - can_login: only "access denied" (1045) means a wrong password. Network, TLS and other
+      #   errors say nothing about the password, so they fail the step and it is retried.
+      # - set_secret: AWSPREVIOUS is tried only when AWSCURRENT is denied, and only for the same
+      #   host and user. If neither works, the login fails with 1045.
+      # - finish_secret: Secrets Manager moves AWSPREVIOUS to the old version automatically.
+      Code:
+        ZipFile: |
+          import json
+          import ssl
+          import boto3
+          import pymysql
+          from botocore.config import Config
+
+          sm = boto3.client("secretsmanager", config=Config(
+              connect_timeout=5, read_timeout=10,
+              retries={"mode": "standard", "total_max_attempts": 3}))
+
+
+          def read(arn, stage, token=None):
+              args = {"SecretId": arn, "VersionStage": stage}
+              if token:
+                  args["VersionId"] = token
+              return json.loads(sm.get_secret_value(**args)["SecretString"])
+
+
+          def connect(secret):
+              context = ssl.create_default_context(cafile="/opt/global-bundle.pem")
+              context.verify_flags &= ~ssl.VERIFY_X509_STRICT
+              return pymysql.connect(
+                  host=secret["host"], port=int(secret["port"]),
+                  user=secret["username"], password=secret["password"],
+                  ssl=context, connect_timeout=5, read_timeout=10, write_timeout=10)
+
+
+          def create_secret(arn, token):
+              secret = read(arn, "AWSCURRENT")
+              try:
+                  read(arn, "AWSPENDING", token)
+                  return  # A retry must reuse the password created earlier.
+              except sm.exceptions.ResourceNotFoundException:
+                  pass
+              secret["password"] = sm.get_random_password(
+                  PasswordLength=32, ExcludePunctuation=True)["RandomPassword"]
+              sm.put_secret_value(
+                  SecretId=arn, ClientRequestToken=token,
+                  SecretString=json.dumps(secret), VersionStages=["AWSPENDING"])
+
+
+          def can_login(secret):
+              try:
+                  connect(secret).close()
+                  return True
+              except pymysql.err.OperationalError as error:
+                  if error.args[0] != 1045:
+                      raise
+                  return False
+
+
+          def same_target(secret, pending):
+              return all(secret.get(k) == pending[k] for k in ("host", "username"))
+
+
+          def set_secret(arn, token):
+              pending = read(arn, "AWSPENDING", token)
+              if can_login(pending):
+                  return  # A retry: the database already has the new password.
+              login = read(arn, "AWSCURRENT")
+              if not same_target(login, pending):
+                  raise ValueError("AWSPENDING targets a different host or user")
+              if not can_login(login):
+                  try:
+                      previous = read(arn, "AWSPREVIOUS")
+                      if same_target(previous, pending):
+                          login = previous
+                  except sm.exceptions.ResourceNotFoundException:
+                      pass
+              try:
+                  with connect(login) as connection, connection.cursor() as cursor:
+                      cursor.execute("ALTER USER USER() IDENTIFIED BY %s", (pending["password"],))
+              except (pymysql.err.MySQLError, OSError):
+                  # The change may have been applied even though the reply was lost.
+                  if not can_login(pending):
+                      raise
+
+
+          def test_secret(arn, token):
+              with connect(read(arn, "AWSPENDING", token)) as connection:
+                  with connection.cursor() as cursor:
+                      cursor.execute("SELECT 1")
+
+
+          def finish_secret(arn, token):
+              versions = sm.describe_secret(SecretId=arn)["VersionIdsToStages"]
+              current = next(v for v, stages in versions.items() if "AWSCURRENT" in stages)
+              sm.update_secret_version_stage(
+                  SecretId=arn, VersionStage="AWSCURRENT",
+                  MoveToVersionId=token, RemoveFromVersionId=current)
+
+
+          STEPS = {"createSecret": create_secret, "setSecret": set_secret,
+                   "testSecret": test_secret, "finishSecret": finish_secret}
+
+
+          def handler(event, context):
+              arn, token, step = event["SecretId"], event["ClientRequestToken"], event["Step"]
+              if step not in STEPS:
+                  raise ValueError("Invalid step")
+              metadata = sm.describe_secret(SecretId=arn)
+              if not metadata.get("RotationEnabled"):
+                  raise ValueError("Rotation is not enabled")
+              versions = metadata["VersionIdsToStages"]
+              if token not in versions:
+                  raise ValueError("Unknown secret version")
+              if "AWSCURRENT" in versions[token]:
+                  print(f"{step}: already current")
+                  return
+              if "AWSPENDING" not in versions[token]:
+                  raise ValueError("Secret version is not AWSPENDING")
+              STEPS[step](arn, token)
+              print(f"{step}: succeeded")  # Never log the secret value.
+  RotationPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt RotationFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: secretsmanager.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+  RotationSchedule:
+    Type: AWS::SecretsManager::RotationSchedule
+    # The first rotation starts right after creation, so everything it uses must exist.
+    # RotationFunction (with its layer and VPC settings) comes first through the
+    # !GetAtt below and RotationPermission. cfn-lint reports an explicit entry as redundant.
+    DependsOn:
+      - RotationPermission
+      - SecretAttachment
+      - SecretsManagerEndpoint
+    Properties:
+      SecretId: !Ref DbSecret
+      RotationLambdaARN: !GetAtt RotationFunction.Arn
+      RotateImmediatelyOnUpdate: true
+      RotationRules:
+        AutomaticallyAfterDays: 30
+
+  # --- Application that reads the secret ---
+  AppLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 7
+  AppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+      Policies:
+        - PolicyName: ReadLabSecret
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref DbSecret
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: !GetAtt SecretKey.Arn
+                Condition:
+                  StringEquals:
+                    kms:EncryptionContext:SecretARN: !Ref DbSecret
+  AppFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: Logs in to MySQL with the AWSCURRENT secret and reports the version used
+      Runtime: python3.14
+      Architectures: [arm64]
+      Handler: index.handler
+      Timeout: 30
+      MemorySize: 256
+      Role: !GetAtt AppRole.Arn
+      Layers:
+        - !Ref LayerArn
+      LoggingConfig:
+        LogGroup: !Ref AppLogGroup
+      Environment:
+        Variables:
+          SECRET_ARN: !Ref DbSecret
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref LambdaSecurityGroup
+      Code:
+        ZipFile: |
+          import json
+          import os
+          import ssl
+          import boto3
+          import pymysql
+
+          sm = boto3.client("secretsmanager")
+
+
+          def handler(event, context):
+              response = sm.get_secret_value(SecretId=os.environ["SECRET_ARN"])
+              secret = json.loads(response["SecretString"])
+              tls = ssl.create_default_context(cafile="/opt/global-bundle.pem")
+              tls.verify_flags &= ~ssl.VERIFY_X509_STRICT
+              with pymysql.connect(
+                      host=secret["host"], port=int(secret["port"]),
+                      user=secret["username"], password=secret["password"],
+                      ssl=tls, connect_timeout=5, read_timeout=10) as connection:
+                  with connection.cursor() as cursor:
+                      cursor.execute("SELECT CURRENT_USER()")
+                      user = cursor.fetchone()[0]
+              return {"login": "ok", "user": user, "secretVersion": response["VersionId"]}
