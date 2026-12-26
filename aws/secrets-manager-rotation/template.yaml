@@ -228,6 +228,14 @@ Resources:
           - !Ref SubnetA
         SecurityGroupIds:
           - !Ref LambdaSecurityGroup
+      # Inline code must stay under 4096 bytes, so the design notes are here:
+      # - The client fails fast and retries, so one lost connection does not use up the timeout.
+      # - TLS verifies the chain and host name, but skips the stricter RFC 5280 checks.
+      # - can_login: only "access denied" (1045) means a wrong password. Network, TLS and other
+      #   errors say nothing about the password, so they fail the step and it is retried.
+      # - set_secret: AWSPREVIOUS is tried only when AWSCURRENT is denied, and only for the same
+      #   host and user. If neither works, the login fails with 1045.
+      # - finish_secret: Secrets Manager moves AWSPREVIOUS to the old version automatically.
       Code:
         ZipFile: |
           import json
@@ -236,7 +244,6 @@ Resources:
           import pymysql
           from botocore.config import Config
 
-          # Fail fast and retry, so one lost connection does not use up the function timeout.
           sm = boto3.client("secretsmanager", config=Config(
               connect_timeout=5, read_timeout=10,
               retries={"mode": "standard", "total_max_attempts": 3}))
@@ -250,7 +257,6 @@ Resources:
 
 
           def connect(secret):
-              # Verify the chain and host name, but skip the stricter RFC 5280 checks.
               context = ssl.create_default_context(cafile="/opt/global-bundle.pem")
               context.verify_flags &= ~ssl.VERIFY_X509_STRICT
               return pymysql.connect(
@@ -274,8 +280,6 @@ Resources:
 
 
           def can_login(secret):
-              # Only "access denied" means a wrong password. Network, TLS and other
-              # errors say nothing about the password, so let the step fail and retry.
               try:
                   connect(secret).close()
                   return True
@@ -285,15 +289,26 @@ Resources:
                   return False
 
 
+          def same_target(secret, pending):
+              return all(secret.get(k) == pending[k] for k in ("host", "username"))
+
+
           def set_secret(arn, token):
               pending = read(arn, "AWSPENDING", token)
               if can_login(pending):
                   return  # A retry: the database already has the new password.
-              current = read(arn, "AWSCURRENT")
-              if any(current[k] != pending[k] for k in ("host", "username")):
+              login = read(arn, "AWSCURRENT")
+              if not same_target(login, pending):
                   raise ValueError("AWSPENDING targets a different host or user")
+              if not can_login(login):
+                  try:
+                      previous = read(arn, "AWSPREVIOUS")
+                      if same_target(previous, pending):
+                          login = previous
+                  except sm.exceptions.ResourceNotFoundException:
+                      pass
               try:
-                  with connect(current) as connection, connection.cursor() as cursor:
+                  with connect(login) as connection, connection.cursor() as cursor:
                       cursor.execute("ALTER USER USER() IDENTIFIED BY %s", (pending["password"],))
               except (pymysql.err.MySQLError, OSError):
                   # The change may have been applied even though the reply was lost.
@@ -310,7 +325,6 @@ Resources:
           def finish_secret(arn, token):
               versions = sm.describe_secret(SecretId=arn)["VersionIdsToStages"]
               current = next(v for v, stages in versions.items() if "AWSCURRENT" in stages)
-              # Secrets Manager moves AWSPREVIOUS to the old version automatically.
               sm.update_secret_version_stage(
                   SecretId=arn, VersionStage="AWSCURRENT",
                   MoveToVersionId=token, RemoveFromVersionId=current)
@@ -322,7 +336,12 @@ Resources:
 
           def handler(event, context):
               arn, token, step = event["SecretId"], event["ClientRequestToken"], event["Step"]
-              versions = sm.describe_secret(SecretId=arn)["VersionIdsToStages"]
+              if step not in STEPS:
+                  raise ValueError("Invalid step")
+              metadata = sm.describe_secret(SecretId=arn)
+              if not metadata.get("RotationEnabled"):
+                  raise ValueError("Rotation is not enabled")
+              versions = metadata["VersionIdsToStages"]
               if token not in versions:
                   raise ValueError("Unknown secret version")
               if "AWSCURRENT" in versions[token]:

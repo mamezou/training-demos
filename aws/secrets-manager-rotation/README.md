@@ -40,7 +40,7 @@ flowchart LR
 | ステップ | 関数がすること | ラベルの状態 |
 | --- | --- | --- |
 | `createSecret` | 新しいパスワードを作り、シークレットの新バージョンとして保存する | 新バージョンに `AWSPENDING` |
-| `setSecret` | 現在のパスワードで DB にログインし、新しいパスワードへ変更する | 変化なし |
+| `setSecret` | 現在のパスワード(拒否されたら 1 つ前のパスワード)で DB にログインし、新しいパスワードへ変更する | 変化なし |
 | `testSecret` | 新しいパスワードで DB にログインできるか確かめる | 変化なし |
 | `finishSecret` | 新バージョンを現在の値にする | 新バージョンに `AWSCURRENT`、旧バージョンに `AWSPREVIOUS` |
 
@@ -106,7 +106,7 @@ Lambda の Python ランタイムには、MySQL に接続するライブラリ�
 ```bash
 rm -rf build layer.zip
 mkdir build
-python3 -m pip install --no-deps --only-binary=:all: --target build/python PyMySQL==1.1.2
+python3 -m pip install --no-deps --only-binary=:all: --target build/python PyMySQL==1.2.4
 curl -fsSL -o build/global-bundle.pem \
   https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
 (cd build && python3 -m zipfile -c ../layer.zip python global-bundle.pem)
@@ -228,7 +228,7 @@ jq . response.json
 [template.yaml](template.yaml) の次の箇所を確認します。
 
 - `SecretKey`: キーポリシーで、キーの管理と、暗号化・復号での使用を分けています。使用できるのは Secrets Manager を経由したとき(`kms:ViaService`)だけです。Secrets Manager は呼び出し元の権限で KMS を使うので、サービスプリンシパルへの許可は要りませんが、呼び出し元には IAM の権限も必要です。
-- `RotationFunction`: 途中で失敗して再実行されても、同じパスワードを使い回して続きから進めるように書いています。`setSecret` は、まず新しいパスワードでログインを試し、DB が認証を拒否した(1045)ときだけ変更に進みます。通信や TLS のエラーではパスワードの状態が分からないので、変更せずに失敗させて再実行に任せます。変更の応答だけが失われた場合は、新しいパスワードでログインできれば成功とみなします。DB への接続は TLS で、証明書とホスト名を検証します。Python 3.13 以降で既定になった、より厳しい証明書の形式検査(`VERIFY_X509_STRICT`)だけは外しています。
+- `RotationFunction`: 途中で失敗して再実行されても、同じパスワードを使い回して続きから進めるように書いています。`setSecret` は、まず新しいパスワードでログインを試し、DB が認証を拒否した(1045)ときだけ変更に進みます。変更のためのログインには `AWSCURRENT` を使い、それも拒否されたら、接続先とユーザーが同じ場合に限って `AWSPREVIOUS` を試します。通信や TLS のエラーではパスワードの状態が分からないので、変更せずに失敗させて再実行に任せます。変更の応答だけが失われた場合は、新しいパスワードでログインできれば成功とみなします。DB への接続は TLS で、証明書とホスト名を検証します。Python 3.13 以降で既定になった、より厳しい証明書の形式検査(`VERIFY_X509_STRICT`)だけは外しています。
 - `RotationRole`: 対象のシークレットと KMS キーだけを許可しています。KMS の権限は、暗号化コンテキスト `SecretARN` がこのシークレットのときに限ります。
 - `AppRole`: シークレットの読み取りと復号だけを許可し、書き込みはできません。
 - `RotationPermission`: Secrets Manager からの呼び出しを、同じアカウントのものに限って許可します。

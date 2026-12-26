@@ -79,10 +79,11 @@ class FakeSecretsManager:
         self.values = {"v1": json.dumps(secret)}
         # RotateSecret は、値のない新バージョンに AWSPENDING を付けてから関数を呼ぶ
         self.stages = {"v1": ["AWSCURRENT"], "v2": ["AWSPENDING"]}
+        self.metadata = {"RotationEnabled": True}
         self.generated = 0
 
     def describe_secret(self, SecretId):
-        return {"VersionIdsToStages": {k: list(v) for k, v in self.stages.items()}}
+        return {**self.metadata, "VersionIdsToStages": {k: list(v) for k, v in self.stages.items()}}
 
     def get_secret_value(self, SecretId, VersionStage="AWSCURRENT", VersionId=None):
         for version, stages in self.stages.items():
@@ -241,6 +242,74 @@ class SecretsManagerRotationLabTest(unittest.TestCase):
         for token in ("missing", "old"):
             with self.subTest(token=token), self.assertRaises(ValueError):
                 handler(self.event("createSecret", token), None)
+
+    def test_rotation_must_be_enabled(self):
+        for metadata in ({"RotationEnabled": False}, {}):
+            for step in STEPS:
+                with self.subTest(metadata=metadata, step=step):
+                    handler, sm, db = self.load("RotationFunction")
+                    sm.metadata = metadata
+                    with self.assertRaisesRegex(ValueError, "not enabled"):
+                        handler(self.event(step), None)
+                    self.assertEqual((sm.generated, db.changes), (0, 0))
+
+    def test_invalid_step_is_rejected(self):
+        handler, sm, db = self.load("RotationFunction")
+        for step in ("deleteSecret", "createsecret", "", None):
+            with self.subTest(step=step), self.assertRaisesRegex(ValueError, "Invalid step"):
+                handler(self.event(step), None)
+        self.assertEqual((sm.generated, db.changes), (0, 0))
+
+    def load_with_previous(self, db_password, **changes):
+        """AWSPREVIOUS があり、AWSPENDING を作った直後の状態を返す。"""
+        handler, sm, db = self.load("RotationFunction")
+        previous = {**json.loads(sm.values["v1"]), "password": "older", **changes}
+        sm.values["v0"] = json.dumps({k: v for k, v in previous.items() if v is not None})
+        sm.stages["v0"] = ["AWSPREVIOUS"]
+        db.password = db_password
+        handler(self.event("createSecret"), None)
+        return handler, sm, db
+
+    def test_previous_password_recovers_the_rotation(self):
+        handler, sm, db = self.load_with_previous("older")
+        for step in STEPS[1:]:
+            handler(self.event(step), None)
+        self.assertEqual((db.password, db.changes), ("new1", 1))
+        self.assertIn("AWSCURRENT", sm.stages["v2"])
+
+    def test_previous_is_not_used_while_current_works(self):
+        handler, sm, db = self.load_with_previous("old")
+        with patch.object(sm, "get_secret_value", wraps=sm.get_secret_value) as get:
+            handler(self.event("setSecret"), None)
+        self.assertNotIn("AWSPREVIOUS", [call.kwargs["VersionStage"] for call in get.call_args_list])
+        self.assertEqual((db.password, db.changes), ("new1", 1))
+
+    def test_previous_for_another_target_is_not_used(self):
+        # host のない版は、SecretAttachment が接続先を書き込む前のもの
+        for changes in ({"host": "other"}, {"username": "other"}, {"host": None}):
+            with self.subTest(changes=changes):
+                handler, _, db = self.load_with_previous("older", **changes)
+                with self.assertRaises(OperationalError) as caught:
+                    handler(self.event("setSecret"), None)
+                self.assertEqual(caught.exception.args[0], 1045)
+                self.assertEqual((db.password, db.changes), ("older", 0))
+
+    def test_no_working_password_is_reported(self):
+        for has_previous in (True, False):
+            with self.subTest(has_previous=has_previous):
+                handler, sm, db = self.load_with_previous("unknown")
+                if not has_previous:
+                    del sm.stages["v0"]
+                with self.assertRaises(OperationalError) as caught:
+                    handler(self.event("setSecret"), None)
+                self.assertEqual(caught.exception.args[0], 1045)
+                self.assertEqual((db.password, db.changes), ("unknown", 0))
+
+    def test_inline_code_fits_the_cloudformation_limit(self):
+        for name in ("RotationFunction", "AppFunction"):
+            with self.subTest(name=name):
+                code = self.resources[name]["Properties"]["Code"]["ZipFile"]
+                self.assertLess(len(code.encode()), 4096)
 
     def test_app_reports_version_without_password(self):
         handler, _, _ = self.load("AppFunction")
