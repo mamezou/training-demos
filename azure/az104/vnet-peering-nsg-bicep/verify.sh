@@ -17,6 +17,7 @@ case $? in
 esac
 
 # SSH にはログインせず、TCP の接続だけを試す。timeout は時間切れのとき 124 を返す
+# shellcheck disable=SC2016
 timeout 5 bash -c 'exec 3<>"/dev/tcp/$1/22"' _ "$TARGET" 2>/dev/null
 case $? in
   0) echo "SSH 22: 接続できた" ;;
