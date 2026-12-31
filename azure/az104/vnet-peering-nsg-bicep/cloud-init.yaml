@@ -1,0 +1,30 @@
+#cloud-config
+# 拠点 B の VM で、80 番に応答する小さな Web サーバーを起動する。
+# パッケージは追加しない(Ubuntu のイメージに最初から入っている Python を使う)。
+write_files:
+  - path: /srv/www/index.html
+    owner: root:root
+    permissions: "0644"
+    content: |
+      hello from vm-site-b
+
+  - path: /etc/systemd/system/lab-web.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=AZ-104 VNet peering lab web server
+      After=network.target
+
+      [Service]
+      ExecStart=/usr/bin/python3 -m http.server 80 --directory /srv/www
+      Restart=always
+      DynamicUser=yes
+      AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, lab-web.service]
