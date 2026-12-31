@@ -178,13 +178,14 @@ Resources:
 
   # ---- 検出 ----
   # Scope で、ラボのリソース 1 つだけに絞る。
-  # CreateRecorder=false のとき、存在しないリソースへの DependsOn は CloudFormation が無視する。
+  # ルールは、レコーダーと配信チャネルができてから作る。DependsOn には条件を書けないので、
+  # CreateRecorder=true のときだけ、Metadata の !Ref で待つ(false のときは参照しない)。
 
   SshRule:
     Type: AWS::Config::ConfigRule
-    DependsOn:
-      - ConfigRecorder
-      - DeliveryChannel
+    Metadata:
+      WaitForRecorder: !If [CreatesRecorder, !Ref ConfigRecorder, !Ref AWS::NoValue]
+      WaitForChannel: !If [CreatesRecorder, !Ref DeliveryChannel, !Ref AWS::NoValue]
     Properties:
       ConfigRuleName: !Sub "${AWS::StackName}-ssh"
       Description: Lab security group must not allow SSH from anywhere
@@ -198,9 +199,9 @@ Resources:
 
   VersioningRule:
     Type: AWS::Config::ConfigRule
-    DependsOn:
-      - ConfigRecorder
-      - DeliveryChannel
+    Metadata:
+      WaitForRecorder: !If [CreatesRecorder, !Ref ConfigRecorder, !Ref AWS::NoValue]
+      WaitForChannel: !If [CreatesRecorder, !Ref DeliveryChannel, !Ref AWS::NoValue]
     Properties:
       ConfigRuleName: !Sub "${AWS::StackName}-versioning"
       Description: Lab bucket must have versioning enabled
