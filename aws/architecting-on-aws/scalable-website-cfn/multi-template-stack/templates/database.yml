@@ -19,7 +19,7 @@ Resources:
       AllocatedStorage: "20"
       StorageType: gp2
       Engine: MySQL
-      EngineVersion: '8.4'
+      EngineVersion: '8.4.11'
       DBName: "{{resolve:ssm:WORDPRESS_DB_NAME}}"
       MasterUsername: "{{resolve:ssm:WORDPRESS_DB_USER}}"
       MasterUserPassword: "{{resolve:ssm:WORDPRESS_DB_PASS}}"

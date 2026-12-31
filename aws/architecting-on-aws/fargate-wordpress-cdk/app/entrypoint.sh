@@ -17,7 +17,7 @@ if [ ! -f /var/www/html/.initialized ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') - WordPress files not found. Initializing..."
 
     # Copy WordPress files to the target directory
-    cp -r /usr/src/wordpress/* /var/www/html/
+    cp -R /usr/src/wordpress/* /var/www/html/
 
     # Set ownership and permissions
     chown -R www-data:www-data /var/www/html/

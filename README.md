@@ -60,6 +60,7 @@
 | AWS / セキュリティ | サービス別教材 | [iam-access-analyzer-lab](aws/iam-access-analyzer-lab/) | ハンズオン(CloudFormation) | あり | **低額**(S3 の保存とリクエスト)。任意の手順の未使用アクセスアナライザーは、アカウント内のロールとユーザーの数に応じて、作成時と毎月 1 日に課金されるため**要削除** |
 | AWS / セキュリティ | サービス別教材 | [cloudtrail-s3-logging-lab](aws/cloudtrail-s3-logging-lab/) | ハンズオン(CloudFormation) | あり(SVG) | **低額**(KMS キー、S3 の保存とリクエスト。ほかに証跡があると管理イベントの追加コピーも課金)。使用後はバケットの全バージョンとスタックを削除し、KMS キーの削除待機を確認 |
 | Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
+| Azure | [AZ-104](azure/az104/) | [monitor-alerts-lab](azure/az104/monitor-alerts-lab/) | ハンズオン(Bicep) | あり | **要削除**(VM、パブリック IP、Log Analytics。基盤は 1 時間約 0.06 USD の概算で、監視データとアラートは別) |
 | Azure | [AZ-104](azure/az104/) | [monitor-backup-bicep](azure/az104/monitor-backup-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM、ディスク、Azure Backup)。バックアップデータは削除後も既定で 14 日間残る |
 | Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.030 USD の概算) |
 | Azure | [AZ-900](azure/az900/) | [AZ-900 のラボ](azure/az900/handout/) | 配布資料(演習) | なし | 研修環境向け。自分で作成した VM などは削除 |

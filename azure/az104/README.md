@@ -104,6 +104,10 @@ Standardパブリックロードバランサーの後ろにLinux VMを2台置く
 
 ## Bicepのハンズオン
 
+### Azure Monitorアラートの運用([monitor-alerts-lab](monitor-alerts-lab/))
+
+Linux VMを1台、Log Analyticsワークスペース、Azure Monitor エージェント、データ収集ルール、メトリックアラート、ログアラート、アクショングループとともにBicepで作ります。SSHを開けずにRun CommandでCPU負荷とテストログを起こし、KQLでデータの到着を確かめてから、2種類のアラートの発報・メール通知・自動解決を見ます。手順・課金の目安・削除方法は[monitor-alerts-lab/README.md](monitor-alerts-lab/README.md)にあります。
+
 ### VMの監視・アラート・復元([monitor-backup-bicep](monitor-backup-bicep/))
 
 Linux VMを1台、Log Analyticsワークスペース、データ収集ルール、アラートルール、Recovery ServicesコンテナーとともにBicepで作ります。CPUの高負荷、データの誤削除、VMの停止を順に起こし、アラートの発報を確かめてから、KQLでの調査、ファイルの回復、VMの復元を行います。理解度確認問題も付いています。手順・課金の目安・削除方法は[monitor-backup-bicep/README.md](monitor-backup-bicep/README.md)にあります。

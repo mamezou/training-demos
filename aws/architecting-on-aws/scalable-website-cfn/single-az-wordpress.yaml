@@ -211,7 +211,7 @@ Resources:
       MasterUsername     : !Ref RDSMasterUser
       MasterUserPassword : !Ref RDSMasterPassword
       Engine             : MySQL
-      EngineVersion      : '8.4'
+      EngineVersion      : '8.4.11'
       PubliclyAccessible : false
       StorageType        : gp2
       VPCSecurityGroups  :
