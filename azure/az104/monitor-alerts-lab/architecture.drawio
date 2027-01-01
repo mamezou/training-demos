@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="az104-monitor-alerts-lab" name="Azure Monitor">
+    <mxGraphModel dx="1200" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Azure Monitor アラート運用ハンズオン" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;text;align=left;verticalAlign=middle;fontSize=22;fontColor=#1F1F1F;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="18" width="1140" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="resource-group" value="リソースグループ rg-az104-monitor-alerts" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=0;fillColor=none;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;strokeColor=#0078D4;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="220" y="80" width="940" height="640" as="geometry"/>
+        </mxCell>
+        <mxCell id="actor" value="&lt;b&gt;受講者&lt;/b&gt;&lt;br&gt;Cloud Shell / 手元のPC&lt;br&gt;Azure CLI・ポータル" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#EAF3FF;strokeColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="35" y="300" width="145" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="network" value="vnet-&amp;lt;prefix&amp;gt; / snet-vm&lt;br&gt;NSG: 受信規則なし" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=0;fillColor=none;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#1F1F1F;strokeColor=#7A7A7A;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="145" width="270" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="vm" value="&lt;b&gt;VM&lt;/b&gt;&lt;br&gt;vm-&amp;lt;prefix&amp;gt;&lt;br&gt;Ubuntu 24.04&lt;br&gt;Azure Monitor Linux Agent&lt;br&gt;pip-&amp;lt;prefix&amp;gt; は送信だけに使用" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#E8F5E9;strokeColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="280" y="205" width="210" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="note-no-ssh" value="&lt;b&gt;Run Commandで操作&lt;/b&gt;&lt;br&gt;SSHの受信は開けない" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#FFF8E1;strokeColor=#F9A825;" vertex="1" parent="1">
+          <mxGeometry x="285" y="395" width="200" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="dcr" value="&lt;b&gt;データ収集ルール&lt;/b&gt;&lt;br&gt;dcr-&amp;lt;prefix&amp;gt;&lt;br&gt;Perf: 60秒ごと&lt;br&gt;Syslog: Warning以上&lt;br&gt;関連付け: dcra-&amp;lt;prefix&amp;gt;" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#F3E8FD;strokeColor=#7B1FA2;" vertex="1" parent="1">
+          <mxGeometry x="570" y="135" width="240" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="workspace" value="&lt;b&gt;Log Analytics&lt;/b&gt;&lt;br&gt;log-&amp;lt;prefix&amp;gt;&lt;br&gt;Heartbeat / Perf / Syslog&lt;br&gt;保持30日・1日1 GB上限" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#EAF3FF;strokeColor=#0078D4;" vertex="1" parent="1">
+          <mxGeometry x="570" y="315" width="240" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="cpu-alert" value="&lt;b&gt;メトリックアラート&lt;/b&gt;&lt;br&gt;alert-&amp;lt;prefix&amp;gt;-cpu-high&lt;br&gt;Percentage CPU 平均 &amp;gt; 30%&lt;br&gt;1分ごと/5分窓・重大度2" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="1">
+          <mxGeometry x="865" y="145" width="250" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="log-alert" value="&lt;b&gt;ログアラート&lt;/b&gt;&lt;br&gt;alert-&amp;lt;prefix&amp;gt;-test-log&lt;br&gt;AZ104_LOG_ALERT_TEST を検出&lt;br&gt;5分ごと/30分窓・重大度1" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#FFEBEE;strokeColor=#C62828;" vertex="1" parent="1">
+          <mxGeometry x="865" y="325" width="250" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="action-group" value="&lt;b&gt;アクショングループ&lt;/b&gt;&lt;br&gt;ag-&amp;lt;prefix&amp;gt;&lt;br&gt;メール通知" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;rounded=1;arcSize=8;align=center;verticalAlign=middle;fontSize=13;fillColor=#FFF3E0;strokeColor=#EF6C00;" vertex="1" parent="1">
+          <mxGeometry x="570" y="575" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="実線: 監視データと評価の流れ　破線: 設定の関連付け・操作" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;text;align=left;verticalAlign=middle;fontSize=12;fontColor=#4D4D4D;" vertex="1" parent="1">
+          <mxGeometry x="275" y="675" width="810" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-run-command" value="Run Command&lt;br&gt;高負荷・テストログ" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;fontColor=#1F1F1F;dashed=1;" edge="1" parent="1" source="actor" target="vm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-dcr-association" value="DCRを関連付け&lt;br&gt;(収集設定)" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#7B1FA2;fontColor=#1F1F1F;dashed=1;" edge="1" parent="1" source="dcr" target="vm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-vm-log" value="AMAが送信&lt;br&gt;Perf / Syslog" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;fontColor=#1F1F1F;" edge="1" parent="1" source="vm" target="workspace">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-vm-metric" value="プラットフォームメトリック&lt;br&gt;Percentage CPU" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#C62828;fontColor=#1F1F1F;" edge="1" parent="1" source="vm" target="cpu-alert">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-log-query" value="KQLで5分ごとに評価" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#C62828;fontColor=#1F1F1F;" edge="1" parent="1" source="workspace" target="log-alert">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-cpu-action" value="発生 / 解決" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#EF6C00;fontColor=#1F1F1F;" edge="1" parent="1" source="cpu-alert" target="action-group">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-log-action" value="発生 / 解決" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#EF6C00;fontColor=#1F1F1F;" edge="1" parent="1" source="log-alert" target="action-group">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e-mail" value="メール" style="fontFamily=IPAPGothic;whiteSpace=wrap;html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=12;labelBackgroundColor=#FFFFFF;strokeColor=#EF6C00;fontColor=#1F1F1F;" edge="1" parent="1" source="action-group" target="actor">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

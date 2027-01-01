@@ -67,6 +67,7 @@
 | AWS / セキュリティ | サービス別教材 | [secrets-manager-rotation](aws/secrets-manager-rotation/) | ハンズオン(CloudFormation) | あり | **要削除**(RDS、インターフェイスエンドポイントなど。東京で 1 時間約 0.045 USD の概算)。使用後はスタックと Lambda レイヤーを削除し、KMS キーの削除待機を確認 |
 | AWS / セキュリティ | サービス別教材 | [config-remediation-lab](aws/config-remediation-lab/) | ハンズオン(CloudFormation) | あり | **要削除**(AWS Config の記録と評価、SSM Automation。ラボ分は 0.1 USD 程度の概算)。レコーダーを新しく作ると、同じリージョンの既存のセキュリティグループと S3 バケットの記録も課金 |
 | Azure | [AZ-104](azure/az104/) | [lb-nsg-vm-tf](azure/az104/lb-nsg-vm-tf/) | ハンズオン(Terraform) | あり | **要削除**(VM 2 台、Standard Load Balancer) |
+| Azure | [AZ-104](azure/az104/) | [monitor-alerts-lab](azure/az104/monitor-alerts-lab/) | ハンズオン(Bicep) | あり | **要削除**(VM、パブリック IP、Log Analytics。基盤は 1 時間約 0.06 USD の概算で、監視データとアラートは別) |
 | Azure | [AZ-104](azure/az104/) | [monitor-backup-bicep](azure/az104/monitor-backup-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM、ディスク、Azure Backup)。バックアップデータは削除後も既定で 14 日間残る |
 | Azure | [AZ-104](azure/az104/) | [private-endpoint-storage-bicep](azure/az104/private-endpoint-storage-bicep/) | ハンズオン(Bicep) | あり | **要削除**(Private Endpoint、VM、パブリック IP。1 時間約 0.030 USD の概算) |
 | Azure | [AZ-104](azure/az104/) | [vnet-peering-nsg-bicep](azure/az104/vnet-peering-nsg-bicep/) | ハンズオン(Bicep) | あり | **要削除**(VM 2 台、ディスク、パブリック IP。1 時間約 0.034 USD の概算) |

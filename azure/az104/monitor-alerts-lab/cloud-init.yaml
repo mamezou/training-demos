@@ -1,0 +1,45 @@
+#cloud-config
+write_files:
+  - path: /usr/local/sbin/lab-cpu-load
+    permissions: "0755"
+    owner: root:root
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+
+      duration="${1:-12m}"
+      workers="$(nproc)"
+      pids=()
+      timer=""
+
+      cleanup() {
+        if ((${#pids[@]})); then
+          kill "${pids[@]}" 2>/dev/null || true
+        fi
+        if [[ -n "$timer" ]]; then
+          kill "$timer" 2>/dev/null || true
+        fi
+      }
+      trap cleanup EXIT INT TERM
+
+      for ((i = 0; i < workers; i++)); do
+        bash -c 'while :; do :; done' >/dev/null 2>&1 &
+        pids+=("$!")
+      done
+      sleep "$duration" &
+      timer="$!"
+
+      echo "CPU load: ${workers} workers for ${duration}"
+      wait "$timer" || true
+      trap - EXIT INT TERM
+      cleanup
+  - path: /usr/local/sbin/lab-log-test
+    permissions: "0755"
+    owner: root:root
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+
+      message="AZ104_LOG_ALERT_TEST fired_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      logger -p user.err -t az104-monitor-lab "$message"
+      echo "$message"

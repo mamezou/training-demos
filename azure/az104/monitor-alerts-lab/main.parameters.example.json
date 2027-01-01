@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "sshPublicKey": {
+      "value": "<ssh-rsa または ssh-ed25519 で始まる公開鍵 1 行>"
+    },
+    "alertEmail": {
+      "value": "<通知を受け取るメールアドレス>"
+    }
+  }
+}
