@@ -104,6 +104,10 @@ Standardパブリックロードバランサーの後ろにLinux VMを2台置く
 
 ## Bicepのハンズオン
 
+### Blob Storageのデータ保護・ライフサイクル管理・ユーザー委任SAS([blob-data-protection-bicep](blob-data-protection-bicep/))
+
+共有キー認証を無効にしたStorage Accountを、Bicepで作ります。誤って上書き・削除したBlobとコンテナーを、バージョニングと論理削除で戻します。続けて、ライフサイクル管理のルールを読み取り、アクセス層の違いを手動で確かめ、期限付きのユーザー委任SASで社外に共有します。確認問題も付いています。手順・課金の目安・削除方法は[blob-data-protection-bicep/README.md](blob-data-protection-bicep/README.md)にあります。
+
 ### Azure Monitorアラートの運用([monitor-alerts-lab](monitor-alerts-lab/))
 
 Linux VMを1台、Log Analyticsワークスペース、Azure Monitor エージェント、データ収集ルール、メトリックアラート、ログアラート、アクショングループとともにBicepで作ります。SSHを開けずにRun CommandでCPU負荷とテストログを起こし、KQLでデータの到着を確かめてから、2種類のアラートの発報・メール通知・自動解決を見ます。手順・課金の目安・削除方法は[monitor-alerts-lab/README.md](monitor-alerts-lab/README.md)にあります。
