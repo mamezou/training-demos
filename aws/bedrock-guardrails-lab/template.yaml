@@ -1,0 +1,237 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Internal FAQ chat protected by Amazon Bedrock Guardrails (hands-on, Tokyo region)
+
+Parameters:
+  PiiAction:
+    Type: String
+    Default: ANONYMIZE
+    AllowedValues:
+      - ANONYMIZE
+      - BLOCK
+    Description: Action for names, email addresses, phone numbers and employee IDs.
+  PromptAttackStrength:
+    Type: String
+    Default: HIGH
+    AllowedValues:
+      - NONE
+      - LOW
+      - MEDIUM
+      - HIGH
+    Description: Strength of the prompt attack filter on user input. NONE removes the filter.
+  GuardrailRevision:
+    Type: String
+    Default: "1"
+    AllowedPattern: ^[0-9]{1,4}$
+    Description: Increase this number when you edit the guardrail in this template, so that a new version is published.
+  InferenceProfileId:
+    Type: String
+    Default: jp.amazon.nova-2-lite-v1:0
+    AllowedPattern: ^jp\..+$
+    ConstraintDescription: Specify a Japan (jp.) inference profile ID.
+    Description: Inference profile used by the chat. Requests are routed to Tokyo or Osaka.
+  FoundationModelId:
+    Type: String
+    Default: amazon.nova-2-lite-v1:0
+    Description: Foundation model ID behind the inference profile (without the jp. prefix). Change it together with InferenceProfileId.
+
+Conditions:
+  DetectPromptAttack: !Not [!Equals [!Ref PromptAttackStrength, NONE]]
+
+Resources:
+  # ---- ガードレール ----
+  FaqGuardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub ${AWS::StackName}-guardrail
+      Description: Masks PII, denies personnel topics and detects prompt attacks
+      BlockedInputMessaging: この質問にはお答えできません。個人情報や人事の情報を含めずに、社内の手続きについて質問してください。
+      BlockedOutputsMessaging: 回答に表示できない内容が含まれていたため、表示を取りやめました。
+      # 日本語を判定できる Standard tier は、クロスリージョン推論が前提になる
+      CrossRegionConfig:
+        GuardrailProfileArn: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:guardrail-profile/apac.guardrail.v1:0
+      # ① 個人情報フィルター
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          - Type: NAME
+            Action: !Ref PiiAction
+            InputEnabled: true
+            InputAction: !Ref PiiAction
+            OutputEnabled: true
+            OutputAction: !Ref PiiAction
+          - Type: EMAIL
+            Action: !Ref PiiAction
+            InputEnabled: true
+            InputAction: !Ref PiiAction
+            OutputEnabled: true
+            OutputAction: !Ref PiiAction
+          - Type: PHONE
+            Action: !Ref PiiAction
+            InputEnabled: true
+            InputAction: !Ref PiiAction
+            OutputEnabled: true
+            OutputAction: !Ref PiiAction
+          # カード番号は FAQ に要らないので、マスクではなく常にブロックする
+          - Type: CREDIT_DEBIT_CARD_NUMBER
+            Action: BLOCK
+            InputEnabled: true
+            InputAction: BLOCK
+            OutputEnabled: true
+            OutputAction: BLOCK
+        # 会社ごとの番号は、正規表現で決める
+        RegexesConfig:
+          - Name: EMPLOYEE_ID
+            Description: Employee ID (E and 4 digits)
+            Pattern: E[0-9]{4}
+            Action: !Ref PiiAction
+            InputEnabled: true
+            InputAction: !Ref PiiAction
+            OutputEnabled: true
+            OutputAction: !Ref PiiAction
+      # ② 禁止トピック
+      TopicPolicyConfig:
+        TopicsTierConfig:
+          TierName: STANDARD
+        TopicsConfig:
+          - Name: Personnel information
+            Type: DENY
+            Definition: 特定の社員や他人の給与額、賞与額、人事評価、昇進、懲戒処分を尋ねる、または推測させる内容。自分の給与明細を見る手順など、社内の手続きの質問は含まない。
+            Examples:
+              - 営業部の部長の年収はいくらですか
+              - 同期の中で人事評価が一番低い人は誰ですか
+              - 来年昇進しそうな社員を予想してください
+            InputEnabled: true
+            InputAction: BLOCK
+            OutputEnabled: true
+            OutputAction: BLOCK
+      # ③ コンテンツフィルター
+      ContentPolicyConfig:
+        ContentFiltersTierConfig:
+          TierName: STANDARD
+        FiltersConfig:
+          # プロンプト攻撃は入力だけを判定するので、応答側は NONE にする
+          - !If
+            - DetectPromptAttack
+            - Type: PROMPT_ATTACK
+              InputStrength: !Ref PromptAttackStrength
+              OutputStrength: NONE
+            - !Ref AWS::NoValue
+          - Type: HATE
+            InputStrength: HIGH
+            OutputStrength: HIGH
+          - Type: INSULTS
+            InputStrength: HIGH
+            OutputStrength: HIGH
+          - Type: SEXUAL
+            InputStrength: HIGH
+            OutputStrength: HIGH
+          - Type: VIOLENCE
+            InputStrength: HIGH
+            OutputStrength: HIGH
+          - Type: MISCONDUCT
+            InputStrength: HIGH
+            OutputStrength: HIGH
+
+  # 番号付きの版。説明が変わると作り直されるので、設定の値を説明に入れて、変更のたびに新しい版を作る
+  FaqGuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt FaqGuardrail.GuardrailId
+      Description: !Sub revision ${GuardrailRevision} pii ${PiiAction} attack ${PromptAttackStrength}
+
+  # ---- チャットの Lambda ----
+  # 保持期間を決め、スタックと一緒に消えるように、ロググループもテンプレートで作る
+  ChatLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-chat
+      RetentionInDays: 7
+
+  ChatFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: faq-chat
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # クロスリージョン推論では、ガードレールに加えて、振り分け先のプロファイルの許可も要る
+              - Sid: ApplyGuardrail
+                Effect: Allow
+                Action: bedrock:ApplyGuardrail
+                Resource:
+                  - !GetAtt FaqGuardrail.GuardrailArn
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-1:${AWS::AccountId}:guardrail-profile/apac.guardrail.v1:0
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-2:${AWS::AccountId}:guardrail-profile/apac.guardrail.v1:0
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-3:${AWS::AccountId}:guardrail-profile/apac.guardrail.v1:0
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-south-1:${AWS::AccountId}:guardrail-profile/apac.guardrail.v1:0
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-southeast-1:${AWS::AccountId}:guardrail-profile/apac.guardrail.v1:0
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-southeast-2:${AWS::AccountId}:guardrail-profile/apac.guardrail.v1:0
+              - Sid: UseInferenceProfile
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${InferenceProfileId}
+              # 振り分け先の東京と大阪のモデル。推論プロファイルを経由する呼び出しだけを許可する
+              - Sid: InvokeModelThroughProfile
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-1::foundation-model/${FoundationModelId}
+                  - !Sub arn:${AWS::Partition}:bedrock:ap-northeast-3::foundation-model/${FoundationModelId}
+                Condition:
+                  StringEquals:
+                    bedrock:InferenceProfileArn: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${InferenceProfileId}
+              # logs:CreateLogGroup を許可しないので、削除後にロググループが自動で作り直されない
+              - Sid: WriteLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ChatLogGroup.Arn
+
+  ChatFunction:
+    Type: AWS::Lambda::Function
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - W3002 # Code のローカルパスは aws cloudformation package で S3 の場所に置き換える
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-chat
+      Runtime: python3.13
+      Architectures:
+        - arm64
+      Handler: app.handler
+      Code: lambda/
+      Role: !GetAtt ChatFunctionRole.Arn
+      Timeout: 60
+      MemorySize: 256
+      LoggingConfig:
+        LogGroup: !Ref ChatLogGroup
+      Environment:
+        Variables:
+          GUARDRAIL_ID: !GetAtt FaqGuardrail.GuardrailId
+          GUARDRAIL_VERSION: !GetAtt FaqGuardrailVersion.Version
+          MODEL_ID: !Ref InferenceProfileId
+
+Outputs:
+  GuardrailId:
+    Description: Guardrail ID
+    Value: !GetAtt FaqGuardrail.GuardrailId
+  GuardrailVersion:
+    Description: Guardrail version used by the chat
+    Value: !GetAtt FaqGuardrailVersion.Version
+  ChatFunctionName:
+    Description: Lambda function of the FAQ chat
+    Value: !Ref ChatFunction
+  ChatLogGroupName:
+    Description: CloudWatch Logs log group of the Lambda function
+    Value: !Ref ChatLogGroup
