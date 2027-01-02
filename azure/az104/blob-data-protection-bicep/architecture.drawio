@@ -1,0 +1,85 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="az104-blob-data-protection" name="Azure">
+    <mxGraphModel dx="1400" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="fontFamily=IPAPGothic;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="858" width="1398" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="Blob Storage のデータ保護・ライフサイクル管理・ユーザー委任 SAS" vertex="1">
+          <mxGeometry height="34" width="1320" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0078D4;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=44;spacingTop=8;fontSize=14;fontStyle=1;fontColor=#0078D4;" value="リソースグループ rg-lab-az104-blob-protection" vertex="1">
+          <mxGeometry height="610" width="960" x="400" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="resource-group-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/general/Resource_Groups.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="412" y="228" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#666666;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=44;spacingTop=8;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;Storage Account stblob…(Standard LRS)&lt;/b&gt;&lt;br&gt;共有キー認証: 無効 / 匿名アクセス: 禁止 / HTTPS 必須 / TLS 1.2 以上" vertex="1">
+          <mxGeometry height="530" width="900" x="430" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="storage-icon" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/storage/Storage_Accounts.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="440" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="documents" parent="1" style="fontFamily=IPAPGothic;rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#E6F2FB;strokeColor=#0078D4;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;コンテナー documents&lt;/b&gt;&lt;br&gt;reports/2026-12.csv(月次報告書)&lt;br&gt;minutes.txt / tier-sample.txt" vertex="1">
+          <mxGeometry height="120" width="300" x="470" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="project" parent="1" style="fontFamily=IPAPGothic;rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#E6F2FB;strokeColor=#0078D4;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;コンテナー project-2026&lt;/b&gt;&lt;br&gt;コンテナーごとの誤削除に使う" vertex="1">
+          <mxGeometry height="90" width="300" x="470" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="versions" parent="1" style="fontFamily=IPAPGothic;rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#E9F7EC;strokeColor=#107C10;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;バージョニング&lt;/b&gt;&lt;br&gt;上書き・削除の前の内容を&lt;br&gt;過去のバージョンとして残す" vertex="1">
+          <mxGeometry height="90" width="300" x="1000" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="blob-soft-delete" parent="1" style="fontFamily=IPAPGothic;rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#E9F7EC;strokeColor=#107C10;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;Blob の論理削除(7 日)&lt;/b&gt;&lt;br&gt;削除したバージョンを復元できる" vertex="1">
+          <mxGeometry height="70" width="300" x="1000" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="lifecycle" parent="1" style="fontFamily=IPAPGothic;rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#FFF4E0;strokeColor=#C86400;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;ライフサイクル管理&lt;/b&gt;(1 日単位で実行)&lt;br&gt;ホット → クール 30 日 → コールド 90 日&lt;br&gt;→ アーカイブ 180 日" vertex="1">
+          <mxGeometry height="80" width="300" x="470" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="container-soft-delete" parent="1" style="fontFamily=IPAPGothic;rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#E9F7EC;strokeColor=#107C10;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;コンテナーの論理削除(7 日)&lt;/b&gt;&lt;br&gt;コンテナーを中身ごと復元できる" vertex="1">
+          <mxGeometry height="90" width="300" x="1000" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="entra" parent="1" style="fontFamily=IPAPGothic;rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#F3ECFB;strokeColor=#6B3FA0;strokeWidth=2;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F1F1F;" value="&lt;b&gt;Microsoft Entra ID / Azure RBAC&lt;/b&gt;&lt;br&gt;Storage Blob Data Owner" vertex="1">
+          <mxGeometry height="80" width="300" x="470" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="learner" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="118" y="98" as="geometry" />
+        </mxCell>
+        <mxCell id="learner-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="&lt;b&gt;受講者(ストレージ管理者)&lt;/b&gt;&lt;br&gt;Cloud Shell・手元の PC" vertex="1">
+          <mxGeometry height="44" width="220" x="40" y="166" as="geometry" />
+        </mxCell>
+        <mxCell id="partner" parent="1" style="fontFamily=IPAPGothic;image;aspect=fixed;html=1;points=[];image=img/lib/azure2/identity/Users.svg;" value="" vertex="1">
+          <mxGeometry height="64" width="64" x="118" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="partner-label" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=13;align=center;verticalAlign=top;fontColor=#1F1F1F;" value="&lt;b&gt;会計事務所(社外)&lt;/b&gt;&lt;br&gt;Azure のアカウントなし" vertex="1">
+          <mxGeometry height="44" width="220" x="40" y="486" as="geometry" />
+        </mxCell>
+        <mxCell id="e-learner-entra" edge="1" parent="1" source="learner" target="entra" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#6B3FA0;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#6B3FA0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="① サインイン">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-entra-documents" edge="1" parent="1" source="entra" target="documents" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#6B3FA0;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#6B3FA0;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" value="② 読み書き・削除・復元">
+          <mxGeometry x="-0.7" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-learner-partner" edge="1" parent="1" source="learner-label" target="partner" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=1.5;dashed=1;dashPattern=7 5;fontSize=12;fontColor=#404040;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="③ ユーザー委任 SAS の URL を渡す">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-partner-documents" edge="1" parent="1" source="partner" target="documents" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#0078D4;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#0078D4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" value="④ HTTPS で読み取りだけ&lt;br&gt;期限切れ・書き込みは 403">
+          <mxGeometry x="-0.2" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-documents-versions" edge="1" parent="1" source="documents" target="versions" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#107C10;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#107C10;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="上書き・削除 / 昇格">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-versions-soft-delete" edge="1" parent="1" source="versions" target="blob-soft-delete" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#107C10;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#107C10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="バージョンの削除 / undelete">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lifecycle-documents" edge="1" parent="1" source="lifecycle" target="documents" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#C86400;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-project-soft-delete" edge="1" parent="1" source="project" target="container-soft-delete" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=#FFFFFF;strokeColor=#107C10;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#107C10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="コンテナーの削除 / restore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
