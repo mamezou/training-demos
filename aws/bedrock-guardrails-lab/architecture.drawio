@@ -1,0 +1,58 @@
+<mxfile host="Electron" version="30.4.1">
+  <diagram id="bedrock-guardrails-lab" name="Page-1">
+    <mxGraphModel dx="1300" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" parent="1" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=none;pointerEvents=0;" value="" vertex="1">
+          <mxGeometry height="758" width="1298" x="1" y="1" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="fontFamily=IPAPGothic;text;html=1;fontSize=22;fontStyle=1;align=left;verticalAlign=middle;fontColor=#1F1F1F;" value="Bedrock Guardrailsで社内FAQチャットの入力と応答を検査する" vertex="1">
+          <mxGeometry height="34" width="1200" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="frame-aws" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#404040;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=16;fontStyle=1;fontColor=#1F1F1F;" value="AWSアカウント（東京リージョン）" vertex="1">
+          <mxGeometry height="590" width="960" x="300" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="box-learner" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="受講者&#xa;AWS CLI&#xa;samples/*.json" vertex="1">
+          <mxGeometry height="90" width="140" x="40" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="box-lambda" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="AWS Lambda&#xa;ChatFunction&#xa;（Python 3.13）" vertex="1">
+          <mxGeometry height="90" width="220" x="360" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="box-guardrail" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#01A88D;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="Bedrock Guardrails&#xa;FaqGuardrail（番号付きの版）&#xa;個人情報フィルター&#xa;禁止トピック&#xa;コンテンツフィルター&#xa;プロンプト攻撃の検知（②の質問だけ）" vertex="1">
+          <mxGeometry height="120" width="280" x="920" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="box-model" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#01A88D;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="Amazon Nova 2 Lite&#xa;jp. 推論プロファイル&#xa;（東京か大阪で推論）" vertex="1">
+          <mxGeometry height="90" width="280" x="920" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="box-logs" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="CloudWatch Logs&#xa;ChatLogGroup（保持 7 日）&#xa;質問と回答の本文は記録しない" vertex="1">
+          <mxGeometry height="90" width="280" x="920" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="box-role" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#1F1F1F;align=center;verticalAlign=middle;" value="IAM ロール&#xa;ChatFunctionRole&#xa;このガードレール、モデル、&#xa;ロググループだけを許可" vertex="1">
+          <mxGeometry height="90" width="220" x="360" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-ask" edge="1" parent="1" source="box-learner" target="box-lambda" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=2;startArrow=block;startFill=1;endArrow=block;endFill=1;fontColor=#404040;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="① 質問&#xa;⑤ 回答">
+          <mxGeometry y="22" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-input" edge="1" parent="1" source="box-lambda" target="box-guardrail" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" value="② 質問を検査（ApplyGuardrail INPUT）">
+          <mxGeometry relative="1" x="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-output" edge="1" parent="1" source="box-lambda" target="box-guardrail" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=2;endArrow=block;endFill=1;fontColor=#1565C0;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" value="④ 回答を検査（ApplyGuardrail OUTPUT）">
+          <mxGeometry relative="1" x="0.3" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-model" edge="1" parent="1" source="box-lambda" target="box-model" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#2E7D32;strokeWidth=2;endArrow=block;endFill=1;fontColor=#2E7D32;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="③ マスク済みの質問で回答を作る（Converse）&#xa;②でブロックしたら呼ばない">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-logs" edge="1" parent="1" source="box-lambda" target="box-logs" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=block;endFill=1;fontColor=#404040;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="判定の結果だけを記録">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-role" edge="1" parent="1" source="box-lambda" target="box-role" style="fontFamily=IPAPGothic;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#404040;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=block;endFill=1;fontColor=#404040;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="ロールを引き受ける">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="fontFamily=IPAPGothic;rounded=0;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#AAAAAA;strokeWidth=1;verticalAlign=middle;align=left;spacingLeft=10;fontSize=12;fontColor=#1F1F1F;" value="青の線: ガードレールの検査　／　緑の線: モデルの呼び出し　／　黒の破線: ログと権限　／　ガードレールの判定は、アジア太平洋の 6 リージョンのどこかで行われる" vertex="1">
+          <mxGeometry height="50" width="1220" x="40" y="685" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
